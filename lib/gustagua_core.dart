@@ -5,6 +5,7 @@ export 'src/config/environment_config.dart';
 
 // Supabase
 export 'src/supabase/supabase_client.dart';
+export 'src/supabase/supabase_health.dart';
 
 // Models
 export 'src/models/models.dart';
