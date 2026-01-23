@@ -13,3 +13,6 @@ export 'src/models/models.dart';
 // Mediciones - Estado y colores
 export 'src/mediciones/medicion_estado.dart';
 
+// Filters
+export 'src/filters/filters.dart';
+
