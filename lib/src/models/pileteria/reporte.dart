@@ -3,17 +3,15 @@ import '../common/common.dart';
 /// Reporte de visita de piletero a piscina.
 ///
 /// Tabla: `pileteria.reportes`
+///
+/// Las mediciones se almacenan en [mediciones] (tabla `reporte_mediciones`),
+/// no como campos directos del reporte.
 class Reporte implements EntityBase {
   Reporte({
     required this.id,
     required this.piscinaId,
     required this.pileteroId,
     required this.estado,
-    this.reactivoPh,
-    this.reactivoCloro,
-    this.salPpm,
-    this.temperatura,
-    this.porcentajeProduccion,
     this.observaciones,
     required this.realizadoEn,
     this.revisadoEn,
@@ -23,6 +21,7 @@ class Reporte implements EntityBase {
     required this.createdAt,
     required this.updatedAt,
     // Datos relacionados (opcionales, se llenan según el query)
+    this.mediciones,
     this.imagenes,
     this.items,
     this.tareas,
@@ -42,21 +41,6 @@ class Reporte implements EntityBase {
 
   /// Estado del ciclo de vida.
   final EstadoReporte estado;
-
-  /// Medición de pH (0.00 - 14.00).
-  final double? reactivoPh;
-
-  /// Medición de cloro en ppm.
-  final double? reactivoCloro;
-
-  /// Sal en ppm (para piscinas salinas).
-  final int? salPpm;
-
-  /// Temperatura del agua en °C.
-  final double? temperatura;
-
-  /// Porcentaje de producción (0-100).
-  final int? porcentajeProduccion;
 
   /// Observaciones del piletero.
   final String? observaciones;
@@ -85,6 +69,10 @@ class Reporte implements EntityBase {
   // DATOS RELACIONADOS (opcionales, se llenan con JOINs)
   // ══════════════════════════════════════════════════════════════════════════
 
+  /// Mediciones del reporte (de reporte_mediciones).
+  /// Sistema flexible: cada medición tiene tipo (pH, cloro, etc) y valor.
+  final List<ReporteMedicion>? mediciones;
+
   /// Imágenes del reporte (de reporte_imagenes).
   final List<ReporteImagen>? imagenes;
 
@@ -112,7 +100,43 @@ class Reporte implements EntityBase {
   /// Helper: ¿Tiene tareas cargadas?
   bool get tieneTareas => tareas != null && tareas!.isNotEmpty;
 
+  /// Helper: ¿Tiene mediciones cargadas?
+  bool get tieneMediciones => mediciones != null && mediciones!.isNotEmpty;
+
+  /// Obtiene el valor de una medición por código de tipo.
+  /// Retorna null si no existe o no está cargada.
+  double? getMedicionValor(String tipoCodigo) {
+    if (mediciones == null) return null;
+    final m = mediciones!.where((m) => m.tipoCodigo == tipoCodigo).firstOrNull;
+    return m?.valorDecimal ?? m?.valorEntero?.toDouble();
+  }
+
+  /// Obtiene pH (shorthand para getMedicionValor('ph'))
+  double? get ph => getMedicionValor('ph');
+
+  /// Obtiene cloro libre (shorthand)
+  double? get cloroLibre => getMedicionValor('cloro_libre');
+
+  /// Obtiene sal en ppm (shorthand)
+  double? get salPpm => getMedicionValor('sal_ppm');
+
+  /// Obtiene temperatura (shorthand)
+  double? get temperatura => getMedicionValor('temperatura');
+
+  /// Obtiene producción de cloro % (shorthand)
+  int? get produccionCloro => getMedicionValor('produccion_cloro')?.toInt();
+
   factory Reporte.fromJson(Map<String, dynamic> json) {
+    // Parsear mediciones si están presentes
+    List<ReporteMedicion>? mediciones;
+    if (json['reporte_mediciones'] != null) {
+      final medicionesList = json['reporte_mediciones'] as List;
+      mediciones = medicionesList
+          .where((e) => e != null && e['medicion_tipo_id'] != null)
+          .map((e) => ReporteMedicion.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
     // Parsear datos relacionados si están presentes (del JOIN)
     List<ReporteImagen>? imagenes;
     if (json['reporte_imagenes'] != null) {
@@ -169,11 +193,6 @@ class Reporte implements EntityBase {
       piscinaId: json['piscina_id'] as int,
       pileteroId: json['piletero_id'] as String,
       estado: EstadoReporte.fromString(json['estado'] as String? ?? 'enviado'),
-      reactivoPh: (json['reactivo_ph'] as num?)?.toDouble(),
-      reactivoCloro: (json['reactivo_cloro'] as num?)?.toDouble(),
-      salPpm: json['sal_ppm'] as int?,
-      temperatura: (json['temperatura'] as num?)?.toDouble(),
-      porcentajeProduccion: json['porcentaje_produccion'] as int?,
       observaciones: json['observaciones'] as String?,
       realizadoEn: DateTime.parse(json['realizado_en'] as String),
       revisadoEn: json['revisado_en'] != null
@@ -185,6 +204,7 @@ class Reporte implements EntityBase {
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String? ?? json['created_at'] as String),
       // Datos relacionados
+      mediciones: mediciones,
       imagenes: imagenes,
       items: items,
       tareas: tareas,
@@ -196,6 +216,7 @@ class Reporte implements EntityBase {
 
   /// Crea una copia con datos relacionados nuevos.
   Reporte copyWithRelated({
+    List<ReporteMedicion>? mediciones,
     List<ReporteImagen>? imagenes,
     List<ReporteItem>? items,
     List<ReporteTarea>? tareas,
@@ -208,11 +229,6 @@ class Reporte implements EntityBase {
       piscinaId: piscinaId,
       pileteroId: pileteroId,
       estado: estado,
-      reactivoPh: reactivoPh,
-      reactivoCloro: reactivoCloro,
-      salPpm: salPpm,
-      temperatura: temperatura,
-      porcentajeProduccion: porcentajeProduccion,
       observaciones: observaciones,
       realizadoEn: realizadoEn,
       revisadoEn: revisadoEn,
@@ -221,6 +237,7 @@ class Reporte implements EntityBase {
       metadata: metadata,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      mediciones: mediciones ?? this.mediciones,
       imagenes: imagenes ?? this.imagenes,
       items: items ?? this.items,
       tareas: tareas ?? this.tareas,
@@ -235,17 +252,93 @@ class Reporte implements EntityBase {
       'piscina_id': piscinaId,
       'piletero_id': pileteroId,
       'estado': estado.value,
-      'reactivo_ph': reactivoPh,
-      'reactivo_cloro': reactivoCloro,
-      'sal_ppm': salPpm,
-      'temperatura': temperatura,
-      'porcentaje_produccion': porcentajeProduccion,
       'observaciones': observaciones,
       'realizado_en': realizadoEn.toIso8601String(),
       'revisado_en': revisadoEn?.toIso8601String(),
       'revisor_id': revisorId,
       'client_local_id': clientLocalId,
       'metadata': metadata,
+    };
+  }
+}
+
+/// Medición registrada en un reporte.
+///
+/// Tabla: `pileteria.reporte_mediciones`
+/// Sistema flexible que permite cualquier tipo de medición configurada.
+class ReporteMedicion {
+  ReporteMedicion({
+    this.id,
+    required this.reporteId,
+    required this.medicionTipoId,
+    this.valorDecimal,
+    this.valorEntero,
+    this.valorEnum,
+    this.estado,
+    this.tipoCodigo,
+    this.tipoNombre,
+    this.tipoUnidad,
+  });
+
+  final int? id;
+  final int reporteId;
+
+  /// FK a medicion_tipos (1=pH, 2=cloro, 3=sal, etc).
+  final int medicionTipoId;
+
+  /// Valor para mediciones decimales (pH, cloro, temperatura).
+  final double? valorDecimal;
+
+  /// Valor para mediciones enteras (producción %).
+  final int? valorEntero;
+
+  /// Valor para mediciones enum (estado_piscina).
+  final String? valorEnum;
+
+  /// Estado calculado (critico_bajo, warning_bajo, ideal, etc).
+  final String? estado;
+
+  // Datos del tipo de medición (del JOIN con medicion_tipos)
+  final String? tipoCodigo;
+  final String? tipoNombre;
+  final String? tipoUnidad;
+
+  /// Valor numérico unificado (decimal o entero).
+  double? get valorNumerico => valorDecimal ?? valorEntero?.toDouble();
+
+  factory ReporteMedicion.fromJson(Map<String, dynamic> json) {
+    // Extraer datos del tipo si viene del JOIN
+    String? tipoCodigo;
+    String? tipoNombre;
+    String? tipoUnidad;
+    if (json['medicion_tipos'] != null) {
+      final tipo = json['medicion_tipos'] as Map<String, dynamic>;
+      tipoCodigo = tipo['codigo'] as String?;
+      tipoNombre = tipo['nombre'] as String?;
+      tipoUnidad = tipo['unidad'] as String?;
+    }
+
+    return ReporteMedicion(
+      id: json['id'] as int?,
+      reporteId: json['reporte_id'] as int,
+      medicionTipoId: json['medicion_tipo_id'] as int,
+      valorDecimal: (json['valor_decimal'] as num?)?.toDouble(),
+      valorEntero: json['valor_entero'] as int?,
+      valorEnum: json['valor_enum'] as String?,
+      estado: json['estado'] as String?,
+      tipoCodigo: tipoCodigo,
+      tipoNombre: tipoNombre,
+      tipoUnidad: tipoUnidad,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'reporte_id': reporteId,
+      'medicion_tipo_id': medicionTipoId,
+      'valor_decimal': valorDecimal,
+      'valor_entero': valorEntero,
+      'valor_enum': valorEnum,
     };
   }
 }
