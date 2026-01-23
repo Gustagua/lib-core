@@ -22,6 +22,14 @@ class Reporte implements EntityBase {
     this.metadata = const {},
     required this.createdAt,
     required this.updatedAt,
+    // Datos relacionados (opcionales, se llenan según el query)
+    this.imagenes,
+    this.items,
+    this.tareas,
+    // Datos de piscina/cuenta (poblados via JOIN)
+    this.piscinaNombre,
+    this.cuentaNombre,
+    this.pileteroNombre,
   });
 
   final int id;
@@ -73,7 +81,89 @@ class Reporte implements EntityBase {
   @override
   final DateTime updatedAt;
 
+  // ══════════════════════════════════════════════════════════════════════════
+  // DATOS RELACIONADOS (opcionales, se llenan con JOINs)
+  // ══════════════════════════════════════════════════════════════════════════
+
+  /// Imágenes del reporte (de reporte_imagenes).
+  final List<ReporteImagen>? imagenes;
+
+  /// Productos usados (de reporte_items).
+  final List<ReporteItem>? items;
+
+  /// Tareas realizadas (de reporte_tareas).
+  final List<ReporteTarea>? tareas;
+
+  /// Nombre de la piscina (de JOIN con piscinas).
+  final String? piscinaNombre;
+
+  /// Nombre de la cuenta/hotel (de JOIN con piscinas -> cuentas).
+  final String? cuentaNombre;
+
+  /// Nombre del piletero (de JOIN con profiles).
+  final String? pileteroNombre;
+
+  /// Helper: ¿Tiene imágenes cargadas?
+  bool get tieneImagenes => imagenes != null && imagenes!.isNotEmpty;
+
+  /// Helper: ¿Tiene productos cargados?
+  bool get tieneItems => items != null && items!.isNotEmpty;
+
+  /// Helper: ¿Tiene tareas cargadas?
+  bool get tieneTareas => tareas != null && tareas!.isNotEmpty;
+
   factory Reporte.fromJson(Map<String, dynamic> json) {
+    // Parsear datos relacionados si están presentes (del JOIN)
+    List<ReporteImagen>? imagenes;
+    if (json['reporte_imagenes'] != null) {
+      imagenes = (json['reporte_imagenes'] as List)
+          .map((e) => ReporteImagen.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
+    List<ReporteItem>? items;
+    if (json['reporte_items'] != null) {
+      final itemsList = json['reporte_items'] as List;
+      // Filtrar nulls que vienen del LEFT JOIN cuando no hay items
+      items = itemsList
+          .where((e) => e != null && e['item_id'] != null)
+          .map((e) => ReporteItem.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
+    List<ReporteTarea>? tareas;
+    if (json['reporte_tareas'] != null) {
+      final tareasList = json['reporte_tareas'] as List;
+      tareas = tareasList
+          .where((e) => e != null && e['tarea_id'] != null)
+          .map((e) => ReporteTarea.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
+    // Extraer nombre de piscina (del JOIN)
+    String? piscinaNombre;
+    String? cuentaNombre;
+    if (json['piscinas'] != null) {
+      final piscina = json['piscinas'] as Map<String, dynamic>;
+      piscinaNombre = piscina['nombre'] as String?;
+      // Cuenta puede estar anidada en piscina
+      if (piscina['cuentas'] != null) {
+        cuentaNombre = (piscina['cuentas'] as Map<String, dynamic>)['nombre'] as String?;
+      }
+    }
+
+    // Extraer nombre del piletero (del JOIN)
+    String? pileteroNombre;
+    if (json['profiles'] != null) {
+      final profile = json['profiles'] as Map<String, dynamic>;
+      final nombre = profile['nombre'] as String? ?? '';
+      final apellido = profile['apellido'] as String? ?? '';
+      pileteroNombre = '$nombre $apellido'.trim();
+      if (pileteroNombre.isEmpty) {
+        pileteroNombre = null;
+      }
+    }
+
     return Reporte(
       id: json['id'] as int,
       piscinaId: json['piscina_id'] as int,
@@ -93,7 +183,50 @@ class Reporte implements EntityBase {
       clientLocalId: json['client_local_id'] as String?,
       metadata: json['metadata'] as Map<String, dynamic>? ?? {},
       createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String? ?? json['created_at'] as String),
+      // Datos relacionados
+      imagenes: imagenes,
+      items: items,
+      tareas: tareas,
+      piscinaNombre: piscinaNombre,
+      cuentaNombre: cuentaNombre,
+      pileteroNombre: pileteroNombre,
+    );
+  }
+
+  /// Crea una copia con datos relacionados nuevos.
+  Reporte copyWithRelated({
+    List<ReporteImagen>? imagenes,
+    List<ReporteItem>? items,
+    List<ReporteTarea>? tareas,
+    String? piscinaNombre,
+    String? cuentaNombre,
+    String? pileteroNombre,
+  }) {
+    return Reporte(
+      id: id,
+      piscinaId: piscinaId,
+      pileteroId: pileteroId,
+      estado: estado,
+      reactivoPh: reactivoPh,
+      reactivoCloro: reactivoCloro,
+      salPpm: salPpm,
+      temperatura: temperatura,
+      porcentajeProduccion: porcentajeProduccion,
+      observaciones: observaciones,
+      realizadoEn: realizadoEn,
+      revisadoEn: revisadoEn,
+      revisorId: revisorId,
+      clientLocalId: clientLocalId,
+      metadata: metadata,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      imagenes: imagenes ?? this.imagenes,
+      items: items ?? this.items,
+      tareas: tareas ?? this.tareas,
+      piscinaNombre: piscinaNombre ?? this.piscinaNombre,
+      cuentaNombre: cuentaNombre ?? this.cuentaNombre,
+      pileteroNombre: pileteroNombre ?? this.pileteroNombre,
     );
   }
 
