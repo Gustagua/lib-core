@@ -106,8 +106,8 @@ extension SortOptionExtension on SortOption {
   /// Campo de ordenamiento para la query.
   String get orderByField {
     return switch (this) {
-      SortOption.idAsc => 'idreporte',
-      SortOption.idDesc => 'idreporte',
+      SortOption.idAsc => 'id',
+      SortOption.idDesc => 'id',
       SortOption.fechaAsc => 'fecha_creado',
       SortOption.fechaDesc => 'fecha_creado',
     };
