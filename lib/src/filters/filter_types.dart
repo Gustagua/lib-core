@@ -108,8 +108,8 @@ extension SortOptionExtension on SortOption {
     return switch (this) {
       SortOption.idAsc => 'id',
       SortOption.idDesc => 'id',
-      SortOption.fechaAsc => 'fecha_creado',
-      SortOption.fechaDesc => 'fecha_creado',
+      SortOption.fechaAsc => 'realizado_en',
+      SortOption.fechaDesc => 'realizado_en',
     };
   }
 }
