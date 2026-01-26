@@ -2,6 +2,15 @@
 ///
 /// Tabla: `worker.user_roles`
 class UserRole {
+
+  factory UserRole.fromJson(Map<String, dynamic> json) {
+    return UserRole(
+      userId: json['user_id'] as String,
+      roleId: json['role_id'] as int,
+      grantedAt: DateTime.parse(json['granted_at'] as String),
+      grantedBy: json['granted_by'] as String?,
+    );
+  }
   UserRole({
     required this.userId,
     required this.roleId,
@@ -20,15 +29,6 @@ class UserRole {
 
   /// UUID del admin que otorgó el rol (puede ser null).
   final String? grantedBy;
-
-  factory UserRole.fromJson(Map<String, dynamic> json) {
-    return UserRole(
-      userId: json['user_id'] as String,
-      roleId: json['role_id'] as int,
-      grantedAt: DateTime.parse(json['granted_at'] as String),
-      grantedBy: json['granted_by'] as String?,
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

@@ -4,6 +4,18 @@ import '../common/common.dart';
 ///
 /// Tabla: `stock.marcas`
 class Marca with Activatable implements EntityBase {
+
+  factory Marca.fromJson(Map<String, dynamic> json) {
+    return Marca(
+      id: json['id'] as int,
+      nombre: json['nombre'] as String,
+      descripcion: json['descripcion'] as String?,
+      logoUrl: json['logo_url'] as String?,
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   Marca({
     required this.id,
     required this.nombre,
@@ -29,18 +41,6 @@ class Marca with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  factory Marca.fromJson(Map<String, dynamic> json) {
-    return Marca(
-      id: json['id'] as int,
-      nombre: json['nombre'] as String,
-      descripcion: json['descripcion'] as String?,
-      logoUrl: json['logo_url'] as String?,
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

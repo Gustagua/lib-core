@@ -4,6 +4,23 @@ import '../common/common.dart';
 ///
 /// Tabla: `worker.roles`
 class Role with Activatable implements EntityBase {
+
+  /// Crea instancia desde JSON de Supabase.
+  factory Role.fromJson(Map<String, dynamic> json) {
+    return Role(
+      id: json['id'] as int,
+      codigo: json['codigo'] as String,
+      nombre: json['nombre'] as String,
+      descripcion: json['descripcion'] as String?,
+      permisos: (json['permisos'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   Role({
     required this.id,
     required this.codigo,
@@ -36,23 +53,6 @@ class Role with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  /// Crea instancia desde JSON de Supabase.
-  factory Role.fromJson(Map<String, dynamic> json) {
-    return Role(
-      id: json['id'] as int,
-      codigo: json['codigo'] as String,
-      nombre: json['nombre'] as String,
-      descripcion: json['descripcion'] as String?,
-      permisos: (json['permisos'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   /// Convierte a JSON para Supabase (solo campos editables).
   Map<String, dynamic> toJson() {

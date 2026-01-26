@@ -7,6 +7,94 @@ import '../common/common.dart';
 /// Las mediciones se almacenan en [mediciones] (tabla `reporte_mediciones`),
 /// no como campos directos del reporte.
 class Reporte implements EntityBase {
+
+  factory Reporte.fromJson(Map<String, dynamic> json) {
+    // Parsear mediciones si están presentes
+    List<ReporteMedicion>? mediciones;
+    if (json['reporte_mediciones'] != null) {
+      final medicionesList = json['reporte_mediciones'] as List;
+      mediciones = medicionesList
+          .where((e) => e != null && e['medicion_tipo_id'] != null)
+          .map((e) => ReporteMedicion.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
+    // Parsear datos relacionados si están presentes (del JOIN)
+    List<ReporteImagen>? imagenes;
+    if (json['reporte_imagenes'] != null) {
+      imagenes = (json['reporte_imagenes'] as List)
+          .map((e) => ReporteImagen.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
+    List<ReporteItem>? items;
+    if (json['reporte_items'] != null) {
+      final itemsList = json['reporte_items'] as List;
+      // Filtrar nulls que vienen del LEFT JOIN cuando no hay items
+      items = itemsList
+          .where((e) => e != null && e['item_id'] != null)
+          .map((e) => ReporteItem.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
+    List<ReporteTarea>? tareas;
+    if (json['reporte_tareas'] != null) {
+      final tareasList = json['reporte_tareas'] as List;
+      tareas = tareasList
+          .where((e) => e != null && e['tarea_id'] != null)
+          .map((e) => ReporteTarea.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+
+    // Extraer nombre de piscina (del JOIN)
+    String? piscinaNombre;
+    String? cuentaNombre;
+    if (json['piscinas'] != null) {
+      final piscina = json['piscinas'] as Map<String, dynamic>;
+      piscinaNombre = piscina['nombre'] as String?;
+      // Cuenta puede estar anidada en piscina
+      if (piscina['cuentas'] != null) {
+        cuentaNombre = (piscina['cuentas'] as Map<String, dynamic>)['nombre'] as String?;
+      }
+    }
+
+    // Extraer nombre del piletero (del JOIN)
+    String? pileteroNombre;
+    if (json['profiles'] != null) {
+      final profile = json['profiles'] as Map<String, dynamic>;
+      final nombre = profile['nombre'] as String? ?? '';
+      final apellido = profile['apellido'] as String? ?? '';
+      pileteroNombre = '$nombre $apellido'.trim();
+      if (pileteroNombre.isEmpty) {
+        pileteroNombre = null;
+      }
+    }
+
+    return Reporte(
+      id: json['id'] as int,
+      piscinaId: json['piscina_id'] as int,
+      pileteroId: json['piletero_id'] as String,
+      estado: EstadoReporte.fromString(json['estado'] as String? ?? 'enviado'),
+      observaciones: json['observaciones'] as String?,
+      realizadoEn: DateTime.parse(json['realizado_en'] as String),
+      revisadoEn: json['revisado_en'] != null
+          ? DateTime.parse(json['revisado_en'] as String)
+          : null,
+      revisorId: json['revisor_id'] as String?,
+      clientLocalId: json['client_local_id'] as String?,
+      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String? ?? json['created_at'] as String),
+      // Datos relacionados
+      mediciones: mediciones,
+      imagenes: imagenes,
+      items: items,
+      tareas: tareas,
+      piscinaNombre: piscinaNombre,
+      cuentaNombre: cuentaNombre,
+      pileteroNombre: pileteroNombre,
+    );
+  }
   Reporte({
     required this.id,
     required this.piscinaId,
@@ -126,94 +214,6 @@ class Reporte implements EntityBase {
   /// Obtiene producción de cloro % (shorthand)
   int? get produccionCloro => getMedicionValor('produccion_cloro')?.toInt();
 
-  factory Reporte.fromJson(Map<String, dynamic> json) {
-    // Parsear mediciones si están presentes
-    List<ReporteMedicion>? mediciones;
-    if (json['reporte_mediciones'] != null) {
-      final medicionesList = json['reporte_mediciones'] as List;
-      mediciones = medicionesList
-          .where((e) => e != null && e['medicion_tipo_id'] != null)
-          .map((e) => ReporteMedicion.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    // Parsear datos relacionados si están presentes (del JOIN)
-    List<ReporteImagen>? imagenes;
-    if (json['reporte_imagenes'] != null) {
-      imagenes = (json['reporte_imagenes'] as List)
-          .map((e) => ReporteImagen.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    List<ReporteItem>? items;
-    if (json['reporte_items'] != null) {
-      final itemsList = json['reporte_items'] as List;
-      // Filtrar nulls que vienen del LEFT JOIN cuando no hay items
-      items = itemsList
-          .where((e) => e != null && e['item_id'] != null)
-          .map((e) => ReporteItem.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    List<ReporteTarea>? tareas;
-    if (json['reporte_tareas'] != null) {
-      final tareasList = json['reporte_tareas'] as List;
-      tareas = tareasList
-          .where((e) => e != null && e['tarea_id'] != null)
-          .map((e) => ReporteTarea.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    // Extraer nombre de piscina (del JOIN)
-    String? piscinaNombre;
-    String? cuentaNombre;
-    if (json['piscinas'] != null) {
-      final piscina = json['piscinas'] as Map<String, dynamic>;
-      piscinaNombre = piscina['nombre'] as String?;
-      // Cuenta puede estar anidada en piscina
-      if (piscina['cuentas'] != null) {
-        cuentaNombre = (piscina['cuentas'] as Map<String, dynamic>)['nombre'] as String?;
-      }
-    }
-
-    // Extraer nombre del piletero (del JOIN)
-    String? pileteroNombre;
-    if (json['profiles'] != null) {
-      final profile = json['profiles'] as Map<String, dynamic>;
-      final nombre = profile['nombre'] as String? ?? '';
-      final apellido = profile['apellido'] as String? ?? '';
-      pileteroNombre = '$nombre $apellido'.trim();
-      if (pileteroNombre.isEmpty) {
-        pileteroNombre = null;
-      }
-    }
-
-    return Reporte(
-      id: json['id'] as int,
-      piscinaId: json['piscina_id'] as int,
-      pileteroId: json['piletero_id'] as String,
-      estado: EstadoReporte.fromString(json['estado'] as String? ?? 'enviado'),
-      observaciones: json['observaciones'] as String?,
-      realizadoEn: DateTime.parse(json['realizado_en'] as String),
-      revisadoEn: json['revisado_en'] != null
-          ? DateTime.parse(json['revisado_en'] as String)
-          : null,
-      revisorId: json['revisor_id'] as String?,
-      clientLocalId: json['client_local_id'] as String?,
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String? ?? json['created_at'] as String),
-      // Datos relacionados
-      mediciones: mediciones,
-      imagenes: imagenes,
-      items: items,
-      tareas: tareas,
-      piscinaNombre: piscinaNombre,
-      cuentaNombre: cuentaNombre,
-      pileteroNombre: pileteroNombre,
-    );
-  }
-
   /// Crea una copia con datos relacionados nuevos.
   Reporte copyWithRelated({
     List<ReporteMedicion>? mediciones,
@@ -267,6 +267,32 @@ class Reporte implements EntityBase {
 /// Tabla: `pileteria.reporte_mediciones`
 /// Sistema flexible que permite cualquier tipo de medición configurada.
 class ReporteMedicion {
+
+  factory ReporteMedicion.fromJson(Map<String, dynamic> json) {
+    // Extraer datos del tipo si viene del JOIN
+    String? tipoCodigo;
+    String? tipoNombre;
+    String? tipoUnidad;
+    if (json['medicion_tipos'] != null) {
+      final tipo = json['medicion_tipos'] as Map<String, dynamic>;
+      tipoCodigo = tipo['codigo'] as String?;
+      tipoNombre = tipo['nombre'] as String?;
+      tipoUnidad = tipo['unidad'] as String?;
+    }
+
+    return ReporteMedicion(
+      id: json['id'] as int?,
+      reporteId: json['reporte_id'] as int,
+      medicionTipoId: json['medicion_tipo_id'] as int,
+      valorDecimal: (json['valor_decimal'] as num?)?.toDouble(),
+      valorEntero: json['valor_entero'] as int?,
+      valorEnum: json['valor_enum'] as String?,
+      estado: json['estado'] as String?,
+      tipoCodigo: tipoCodigo,
+      tipoNombre: tipoNombre,
+      tipoUnidad: tipoUnidad,
+    );
+  }
   ReporteMedicion({
     this.id,
     required this.reporteId,
@@ -306,32 +332,6 @@ class ReporteMedicion {
   /// Valor numérico unificado (decimal o entero).
   double? get valorNumerico => valorDecimal ?? valorEntero?.toDouble();
 
-  factory ReporteMedicion.fromJson(Map<String, dynamic> json) {
-    // Extraer datos del tipo si viene del JOIN
-    String? tipoCodigo;
-    String? tipoNombre;
-    String? tipoUnidad;
-    if (json['medicion_tipos'] != null) {
-      final tipo = json['medicion_tipos'] as Map<String, dynamic>;
-      tipoCodigo = tipo['codigo'] as String?;
-      tipoNombre = tipo['nombre'] as String?;
-      tipoUnidad = tipo['unidad'] as String?;
-    }
-
-    return ReporteMedicion(
-      id: json['id'] as int?,
-      reporteId: json['reporte_id'] as int,
-      medicionTipoId: json['medicion_tipo_id'] as int,
-      valorDecimal: (json['valor_decimal'] as num?)?.toDouble(),
-      valorEntero: json['valor_entero'] as int?,
-      valorEnum: json['valor_enum'] as String?,
-      estado: json['estado'] as String?,
-      tipoCodigo: tipoCodigo,
-      tipoNombre: tipoNombre,
-      tipoUnidad: tipoUnidad,
-    );
-  }
-
   Map<String, dynamic> toJson() {
     return {
       'reporte_id': reporteId,
@@ -347,6 +347,16 @@ class ReporteMedicion {
 ///
 /// Tabla: `pileteria.reporte_items`
 class ReporteItem {
+
+  factory ReporteItem.fromJson(Map<String, dynamic> json) {
+    return ReporteItem(
+      reporteId: json['reporte_id'] as int,
+      itemId: json['item_id'] as int,
+      cantidadUsada: (json['cantidad_usada'] as num?)?.toDouble(),
+      nombreSnapshot: json['nombre_snapshot'] as String?,
+      marcaSnapshot: json['marca_snapshot'] as String?,
+    );
+  }
   ReporteItem({
     required this.reporteId,
     required this.itemId,
@@ -367,16 +377,6 @@ class ReporteItem {
   /// Snapshot de la marca al momento.
   final String? marcaSnapshot;
 
-  factory ReporteItem.fromJson(Map<String, dynamic> json) {
-    return ReporteItem(
-      reporteId: json['reporte_id'] as int,
-      itemId: json['item_id'] as int,
-      cantidadUsada: (json['cantidad_usada'] as num?)?.toDouble(),
-      nombreSnapshot: json['nombre_snapshot'] as String?,
-      marcaSnapshot: json['marca_snapshot'] as String?,
-    );
-  }
-
   Map<String, dynamic> toJson() {
     return {
       'reporte_id': reporteId,
@@ -392,6 +392,14 @@ class ReporteItem {
 ///
 /// Tabla: `pileteria.reporte_tareas`
 class ReporteTarea {
+
+  factory ReporteTarea.fromJson(Map<String, dynamic> json) {
+    return ReporteTarea(
+      reporteId: json['reporte_id'] as int,
+      tareaId: json['tarea_id'] as int,
+      observacion: json['observacion'] as String?,
+    );
+  }
   ReporteTarea({
     required this.reporteId,
     required this.tareaId,
@@ -403,14 +411,6 @@ class ReporteTarea {
 
   /// Observación específica de la tarea.
   final String? observacion;
-
-  factory ReporteTarea.fromJson(Map<String, dynamic> json) {
-    return ReporteTarea(
-      reporteId: json['reporte_id'] as int,
-      tareaId: json['tarea_id'] as int,
-      observacion: json['observacion'] as String?,
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {
@@ -425,6 +425,15 @@ class ReporteTarea {
 ///
 /// Tabla: `pileteria.reporte_imagenes`
 class ReporteImagen {
+
+  factory ReporteImagen.fromJson(Map<String, dynamic> json) {
+    return ReporteImagen(
+      id: json['id'] as int,
+      reporteId: json['reporte_id'] as int,
+      url: json['url'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+    );
+  }
   ReporteImagen({
     required this.id,
     required this.reporteId,
@@ -439,15 +448,6 @@ class ReporteImagen {
   final String url;
 
   final DateTime createdAt;
-
-  factory ReporteImagen.fromJson(Map<String, dynamic> json) {
-    return ReporteImagen(
-      id: json['id'] as int,
-      reporteId: json['reporte_id'] as int,
-      url: json['url'] as String,
-      createdAt: DateTime.parse(json['created_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

@@ -5,6 +5,22 @@ import '../common/common.dart';
 /// Tabla: `clients.cuenta_usuarios`
 /// Para empresas con múltiples usuarios accediendo al portal.
 class CuentaUsuario with Activatable implements EntityBase {
+
+  factory CuentaUsuario.fromJson(Map<String, dynamic> json) {
+    return CuentaUsuario(
+      id: json['id'] as String,
+      cuentaId: json['cuenta_id'] as String,
+      userId: json['user_id'] as String,
+      esTitular: json['es_titular'] as bool? ?? false,
+      permisos: (json['permisos'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   CuentaUsuario({
     required this.id,
     required this.cuentaId,
@@ -38,22 +54,6 @@ class CuentaUsuario with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  factory CuentaUsuario.fromJson(Map<String, dynamic> json) {
-    return CuentaUsuario(
-      id: json['id'] as String,
-      cuentaId: json['cuenta_id'] as String,
-      userId: json['user_id'] as String,
-      esTitular: json['es_titular'] as bool? ?? false,
-      permisos: (json['permisos'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

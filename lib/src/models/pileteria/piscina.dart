@@ -4,6 +4,22 @@ import '../common/common.dart';
 ///
 /// Tabla: `pileteria.piscinas`
 class Piscina with Activatable implements EntityBase {
+
+  factory Piscina.fromJson(Map<String, dynamic> json) {
+    return Piscina(
+      id: json['id'] as int,
+      cuentaId: json['cuenta_id'] as String,
+      nombre: json['nombre'] as String,
+      litros: json['litros'] as int?,
+      superficieM2: json['superficie_m2'] as int?,
+      descripcion: json['descripcion'] as String?,
+      ubicacion: json['ubicacion'] as String?,
+      activo: json['activo'] as bool? ?? true,
+      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   Piscina({
     required this.id,
     required this.cuentaId,
@@ -46,22 +62,6 @@ class Piscina with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  factory Piscina.fromJson(Map<String, dynamic> json) {
-    return Piscina(
-      id: json['id'] as int,
-      cuentaId: json['cuenta_id'] as String,
-      nombre: json['nombre'] as String,
-      litros: json['litros'] as int?,
-      superficieM2: json['superficie_m2'] as int?,
-      descripcion: json['descripcion'] as String?,
-      ubicacion: json['ubicacion'] as String?,
-      activo: json['activo'] as bool? ?? true,
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

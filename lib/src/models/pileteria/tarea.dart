@@ -4,6 +4,20 @@ import '../common/common.dart';
 ///
 /// Tabla: `pileteria.tareas`
 class Tarea with Activatable implements EntityBase {
+
+  factory Tarea.fromJson(Map<String, dynamic> json) {
+    return Tarea(
+      id: json['id'] as int,
+      nombre: json['nombre'] as String,
+      descripcion: json['descripcion'] as String?,
+      instrucciones: json['instrucciones'] as String?,
+      orden: json['orden'] as int? ?? 0,
+      requiereFoto: json['requiere_foto'] as bool? ?? false,
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   Tarea({
     required this.id,
     required this.nombre,
@@ -38,20 +52,6 @@ class Tarea with Activatable implements EntityBase {
   @override
   final DateTime updatedAt;
 
-  factory Tarea.fromJson(Map<String, dynamic> json) {
-    return Tarea(
-      id: json['id'] as int,
-      nombre: json['nombre'] as String,
-      descripcion: json['descripcion'] as String?,
-      instrucciones: json['instrucciones'] as String?,
-      orden: json['orden'] as int? ?? 0,
-      requiereFoto: json['requiere_foto'] as bool? ?? false,
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
-
   Map<String, dynamic> toJson() {
     return {
       'nombre': nombre,
@@ -68,6 +68,14 @@ class Tarea with Activatable implements EntityBase {
 ///
 /// Tabla: `pileteria.tareas_piscina`
 class TareaPiscina {
+
+  factory TareaPiscina.fromJson(Map<String, dynamic> json) {
+    return TareaPiscina(
+      tareaId: json['tarea_id'] as int,
+      piscinaId: json['piscina_id'] as int,
+      obligatorio: json['obligatorio'] as bool? ?? false,
+    );
+  }
   TareaPiscina({
     required this.tareaId,
     required this.piscinaId,
@@ -79,14 +87,6 @@ class TareaPiscina {
 
   /// Si es obligatoria en cada visita.
   final bool obligatorio;
-
-  factory TareaPiscina.fromJson(Map<String, dynamic> json) {
-    return TareaPiscina(
-      tareaId: json['tarea_id'] as int,
-      piscinaId: json['piscina_id'] as int,
-      obligatorio: json['obligatorio'] as bool? ?? false,
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

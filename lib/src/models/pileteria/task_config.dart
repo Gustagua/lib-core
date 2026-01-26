@@ -4,6 +4,25 @@ import '../common/common.dart';
 ///
 /// Tabla: `pileteria.task_config`
 class TaskConfig with Activatable implements EntityBase {
+
+  factory TaskConfig.fromJson(Map<String, dynamic> json) {
+    return TaskConfig(
+      id: json['id'] as int,
+      tareaId: json['tarea_id'] as int,
+      piscinaId: json['piscina_id'] as int?,
+      tipoFrecuencia: TipoFrecuencia.fromString(
+        json['tipo_frecuencia'] as String? ?? 'semanal',
+      ),
+      diasSemana: (json['dias_semana'] as List<dynamic>?)
+          ?.map((e) => e as int)
+          .toList(),
+      intervalo: json['intervalo'] as int? ?? 1,
+      prioridad: json['prioridad'] as int?,
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   TaskConfig({
     required this.id,
     required this.tareaId,
@@ -45,25 +64,6 @@ class TaskConfig with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  factory TaskConfig.fromJson(Map<String, dynamic> json) {
-    return TaskConfig(
-      id: json['id'] as int,
-      tareaId: json['tarea_id'] as int,
-      piscinaId: json['piscina_id'] as int?,
-      tipoFrecuencia: TipoFrecuencia.fromString(
-        json['tipo_frecuencia'] as String? ?? 'semanal',
-      ),
-      diasSemana: (json['dias_semana'] as List<dynamic>?)
-          ?.map((e) => e as int)
-          .toList(),
-      intervalo: json['intervalo'] as int? ?? 1,
-      prioridad: json['prioridad'] as int?,
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

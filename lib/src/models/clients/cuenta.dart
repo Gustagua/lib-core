@@ -5,6 +5,27 @@ import '../common/common.dart';
 /// Tabla: `clients.cuentas`
 /// Puede ser individual (persona), empresa (hotel) o interno (Gustagua).
 class Cuenta with Activatable implements EntityBase {
+
+  factory Cuenta.fromJson(Map<String, dynamic> json) {
+    return Cuenta(
+      id: json['id'] as String,
+      tipo: TipoCuenta.fromString(json['tipo'] as String? ?? 'individual'),
+      nombre: json['nombre'] as String,
+      razonSocial: json['razon_social'] as String?,
+      cuit: json['cuit'] as String?,
+      direccion: json['direccion'] as String?,
+      telefono: json['telefono'] as String?,
+      email: json['email'] as String?,
+      serviciosContratados: (json['servicios_contratados'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          [],
+      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   Cuenta({
     required this.id,
     required this.tipo,
@@ -53,27 +74,6 @@ class Cuenta with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  factory Cuenta.fromJson(Map<String, dynamic> json) {
-    return Cuenta(
-      id: json['id'] as String,
-      tipo: TipoCuenta.fromString(json['tipo'] as String? ?? 'individual'),
-      nombre: json['nombre'] as String,
-      razonSocial: json['razon_social'] as String?,
-      cuit: json['cuit'] as String?,
-      direccion: json['direccion'] as String?,
-      telefono: json['telefono'] as String?,
-      email: json['email'] as String?,
-      serviciosContratados: (json['servicios_contratados'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          [],
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

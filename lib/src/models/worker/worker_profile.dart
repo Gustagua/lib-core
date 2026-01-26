@@ -5,6 +5,21 @@ import '../common/common.dart';
 /// Tabla: `worker.profiles`
 /// PK: UUID de `auth.users`
 class WorkerProfile with Activatable implements EntityBase {
+
+  factory WorkerProfile.fromJson(Map<String, dynamic> json) {
+    return WorkerProfile(
+      id: json['id'] as String,
+      nombre: json['nombre'] as String,
+      apellido: json['apellido'] as String?,
+      email: json['email'] as String?,
+      telefono: json['telefono'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      activo: json['activo'] as bool? ?? true,
+      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   WorkerProfile({
     required this.id,
     required this.nombre,
@@ -45,21 +60,6 @@ class WorkerProfile with Activatable implements EntityBase {
       return '$nombre $apellido';
     }
     return nombre;
-  }
-
-  factory WorkerProfile.fromJson(Map<String, dynamic> json) {
-    return WorkerProfile(
-      id: json['id'] as String,
-      nombre: json['nombre'] as String,
-      apellido: json['apellido'] as String?,
-      email: json['email'] as String?,
-      telefono: json['telefono'] as String?,
-      avatarUrl: json['avatar_url'] as String?,
-      activo: json['activo'] as bool? ?? true,
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
   }
 
   Map<String, dynamic> toJson() {

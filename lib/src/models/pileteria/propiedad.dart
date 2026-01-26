@@ -5,6 +5,20 @@ import '../common/common.dart';
 /// Tabla: `pileteria.propiedades`
 /// Ejemplos: salina, climatizada, infantil, etc.
 class Propiedad with Activatable implements EntityBase {
+
+  factory Propiedad.fromJson(Map<String, dynamic> json) {
+    return Propiedad(
+      id: json['id'] as int,
+      codigo: json['codigo'] as String,
+      nombre: json['nombre'] as String,
+      descripcion: json['descripcion'] as String?,
+      icono: json['icono'] as String?,
+      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   Propiedad({
     required this.id,
     required this.codigo,
@@ -39,20 +53,6 @@ class Propiedad with Activatable implements EntityBase {
   @override
   final DateTime updatedAt;
 
-  factory Propiedad.fromJson(Map<String, dynamic> json) {
-    return Propiedad(
-      id: json['id'] as int,
-      codigo: json['codigo'] as String,
-      nombre: json['nombre'] as String,
-      descripcion: json['descripcion'] as String?,
-      icono: json['icono'] as String?,
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
-
   Map<String, dynamic> toJson() {
     return {
       'codigo': codigo,
@@ -69,6 +69,14 @@ class Propiedad with Activatable implements EntityBase {
 ///
 /// Tabla: `pileteria.propiedades_piscina`
 class PropiedadPiscina {
+
+  factory PropiedadPiscina.fromJson(Map<String, dynamic> json) {
+    return PropiedadPiscina(
+      propiedadId: json['propiedad_id'] as int,
+      piscinaId: json['piscina_id'] as int,
+      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+    );
+  }
   PropiedadPiscina({
     required this.propiedadId,
     required this.piscinaId,
@@ -80,14 +88,6 @@ class PropiedadPiscina {
 
   /// Valores específicos si la propiedad lo requiere.
   final Map<String, dynamic> metadata;
-
-  factory PropiedadPiscina.fromJson(Map<String, dynamic> json) {
-    return PropiedadPiscina(
-      propiedadId: json['propiedad_id'] as int,
-      piscinaId: json['piscina_id'] as int,
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

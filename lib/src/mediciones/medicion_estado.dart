@@ -30,6 +30,20 @@ enum MedicionEstado {
 ///
 /// Permite calcular el estado visual de un valor medido.
 class MedicionRangos {
+
+  /// Crea desde un Map (compatible con JSON de Supabase)
+  factory MedicionRangos.fromJson(Map<String, dynamic> json) {
+    return MedicionRangos(
+      valorMin: (json['valor_min'] as num?)?.toDouble(),
+      valorMax: (json['valor_max'] as num?)?.toDouble(),
+      rangoCriticoBajo: (json['rango_critico_bajo'] as num?)?.toDouble(),
+      rangoWarningBajo: (json['rango_warning_bajo'] as num?)?.toDouble(),
+      rangoIdealMin: (json['rango_ideal_min'] as num?)?.toDouble(),
+      rangoIdealMax: (json['rango_ideal_max'] as num?)?.toDouble(),
+      rangoWarningAlto: (json['rango_warning_alto'] as num?)?.toDouble(),
+      rangoCriticoAlto: (json['rango_critico_alto'] as num?)?.toDouble(),
+    );
+  }
   const MedicionRangos({
     this.valorMin,
     this.valorMax,
@@ -64,20 +78,6 @@ class MedicionRangos {
 
   /// Valores mayores a este son CRÍTICO ALTO (rojo)
   final double? rangoCriticoAlto;
-
-  /// Crea desde un Map (compatible con JSON de Supabase)
-  factory MedicionRangos.fromJson(Map<String, dynamic> json) {
-    return MedicionRangos(
-      valorMin: (json['valor_min'] as num?)?.toDouble(),
-      valorMax: (json['valor_max'] as num?)?.toDouble(),
-      rangoCriticoBajo: (json['rango_critico_bajo'] as num?)?.toDouble(),
-      rangoWarningBajo: (json['rango_warning_bajo'] as num?)?.toDouble(),
-      rangoIdealMin: (json['rango_ideal_min'] as num?)?.toDouble(),
-      rangoIdealMax: (json['rango_ideal_max'] as num?)?.toDouble(),
-      rangoWarningAlto: (json['rango_warning_alto'] as num?)?.toDouble(),
-      rangoCriticoAlto: (json['rango_critico_alto'] as num?)?.toDouble(),
-    );
-  }
 
   /// Verifica si el valor está dentro de los límites de validación
   bool isValid(double value) {

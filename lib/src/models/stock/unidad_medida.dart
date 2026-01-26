@@ -4,6 +4,18 @@ import '../common/common.dart';
 ///
 /// Tabla: `stock.unidades_medida`
 class UnidadMedida with Activatable implements EntityBase {
+
+  factory UnidadMedida.fromJson(Map<String, dynamic> json) {
+    return UnidadMedida(
+      id: json['id'] as int,
+      nombre: json['nombre'] as String,
+      abreviatura: json['abreviatura'] as String,
+      tipo: json['tipo'] as String?,
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   UnidadMedida({
     required this.id,
     required this.nombre,
@@ -33,18 +45,6 @@ class UnidadMedida with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  factory UnidadMedida.fromJson(Map<String, dynamic> json) {
-    return UnidadMedida(
-      id: json['id'] as int,
-      nombre: json['nombre'] as String,
-      abreviatura: json['abreviatura'] as String,
-      tipo: json['tipo'] as String?,
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

@@ -5,6 +5,24 @@ import '../common/common.dart';
 /// Tabla: `stock.items`
 /// Usado por piletería para registrar productos utilizados en reportes.
 class Item with Activatable implements EntityBase {
+
+  factory Item.fromJson(Map<String, dynamic> json) {
+    return Item(
+      id: json['id'] as int,
+      categoriaId: json['categoria_id'] as int,
+      marcaId: json['marca_id'] as int?,
+      unidadMedidaId: json['unidad_medida_id'] as int?,
+      nombre: json['nombre'] as String,
+      descripcion: json['descripcion'] as String?,
+      codigo: json['codigo'] as String?,
+      concentracion: (json['concentracion'] as num?)?.toDouble(),
+      tipo: json['tipo'] as String? ?? 'producto',
+      activo: json['activo'] as bool? ?? true,
+      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   Item({
     required this.id,
     required this.categoriaId,
@@ -54,24 +72,6 @@ class Item with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  factory Item.fromJson(Map<String, dynamic> json) {
-    return Item(
-      id: json['id'] as int,
-      categoriaId: json['categoria_id'] as int,
-      marcaId: json['marca_id'] as int?,
-      unidadMedidaId: json['unidad_medida_id'] as int?,
-      nombre: json['nombre'] as String,
-      descripcion: json['descripcion'] as String?,
-      codigo: json['codigo'] as String?,
-      concentracion: (json['concentracion'] as num?)?.toDouble(),
-      tipo: json['tipo'] as String? ?? 'producto',
-      activo: json['activo'] as bool? ?? true,
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

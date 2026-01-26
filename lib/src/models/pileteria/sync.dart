@@ -2,6 +2,15 @@
 ///
 /// Tabla: `pileteria.catalog_versions`
 class CatalogVersion {
+
+  factory CatalogVersion.fromJson(Map<String, dynamic> json) {
+    return CatalogVersion(
+      id: json['id'] as int,
+      catalog: json['catalog'] as String,
+      version: json['version'] as int,
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   CatalogVersion({
     required this.id,
     required this.catalog,
@@ -18,21 +27,24 @@ class CatalogVersion {
   final int version;
 
   final DateTime updatedAt;
-
-  factory CatalogVersion.fromJson(Map<String, dynamic> json) {
-    return CatalogVersion(
-      id: json['id'] as int,
-      catalog: json['catalog'] as String,
-      version: json['version'] as int,
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 }
 
 /// Cambio registrado para sincronización incremental.
 ///
 /// Tabla: `pileteria.sync_changes`
 class SyncChange {
+
+  factory SyncChange.fromJson(Map<String, dynamic> json) {
+    return SyncChange(
+      id: json['id'] as int,
+      tipoEntidad: json['tipo_entidad'] as String,
+      entidadId: json['entidad_id'] as int?,
+      accion: json['accion'] as String,
+      datos: json['datos'] as Map<String, dynamic>?,
+      cuentaId: json['cuenta_id'] as String?,
+      createdAt: DateTime.parse(json['created_at'] as String),
+    );
+  }
   SyncChange({
     required this.id,
     required this.tipoEntidad,
@@ -61,16 +73,4 @@ class SyncChange {
   final String? cuentaId;
 
   final DateTime createdAt;
-
-  factory SyncChange.fromJson(Map<String, dynamic> json) {
-    return SyncChange(
-      id: json['id'] as int,
-      tipoEntidad: json['tipo_entidad'] as String,
-      entidadId: json['entidad_id'] as int?,
-      accion: json['accion'] as String,
-      datos: json['datos'] as Map<String, dynamic>?,
-      cuentaId: json['cuenta_id'] as String?,
-      createdAt: DateTime.parse(json['created_at'] as String),
-    );
-  }
 }

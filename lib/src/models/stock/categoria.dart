@@ -4,6 +4,19 @@ import '../common/common.dart';
 ///
 /// Tabla: `stock.categorias`
 class Categoria with Activatable implements EntityBase {
+
+  factory Categoria.fromJson(Map<String, dynamic> json) {
+    return Categoria(
+      id: json['id'] as int,
+      nombre: json['nombre'] as String,
+      descripcion: json['descripcion'] as String?,
+      categoriaPadreId: json['categoria_padre_id'] as int?,
+      orden: json['orden'] as int? ?? 0,
+      activo: json['activo'] as bool? ?? true,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+    );
+  }
   Categoria({
     required this.id,
     required this.nombre,
@@ -33,19 +46,6 @@ class Categoria with Activatable implements EntityBase {
 
   @override
   final DateTime updatedAt;
-
-  factory Categoria.fromJson(Map<String, dynamic> json) {
-    return Categoria(
-      id: json['id'] as int,
-      nombre: json['nombre'] as String,
-      descripcion: json['descripcion'] as String?,
-      categoriaPadreId: json['categoria_padre_id'] as int?,
-      orden: json['orden'] as int? ?? 0,
-      activo: json['activo'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {

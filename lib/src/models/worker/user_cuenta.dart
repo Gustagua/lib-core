@@ -3,6 +3,15 @@
 /// Tabla: `worker.user_cuentas`
 /// Determina qué cuentas (y por ende piscinas) puede ver un trabajador.
 class UserCuenta {
+
+  factory UserCuenta.fromJson(Map<String, dynamic> json) {
+    return UserCuenta(
+      userId: json['user_id'] as String,
+      cuentaId: json['cuenta_id'] as String,
+      esPrincipal: json['es_principal'] as bool? ?? false,
+      createdAt: DateTime.parse(json['created_at'] as String),
+    );
+  }
   UserCuenta({
     required this.userId,
     required this.cuentaId,
@@ -20,15 +29,6 @@ class UserCuenta {
   final bool esPrincipal;
 
   final DateTime createdAt;
-
-  factory UserCuenta.fromJson(Map<String, dynamic> json) {
-    return UserCuenta(
-      userId: json['user_id'] as String,
-      cuentaId: json['cuenta_id'] as String,
-      esPrincipal: json['es_principal'] as bool? ?? false,
-      createdAt: DateTime.parse(json['created_at'] as String),
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {
