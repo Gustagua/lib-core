@@ -1,29 +1,54 @@
-/// Estados del ciclo de vida de un reporte.
+/// Estado de la piscina según evaluación del piletero.
 ///
-/// Corresponde al enum `pileteria.estado_reporte` en la DB.
+/// Corresponde al enum `pileteria.estado_piscina` en la DB.
+/// Este es el estado de CALIDAD de la piscina, no el ciclo de vida del reporte.
 enum EstadoReporte {
-  /// Draft local, no sincronizado.
-  borrador('borrador'),
+  /// Piscina en muy mal estado.
+  muyMalo('muy_malo'),
 
-  /// Subido por piletero, pendiente revisión.
-  enviado('enviado'),
+  /// Piscina en mal estado.
+  malo('malo'),
 
-  /// Marcado con observaciones por revisor.
-  observado('observado'),
+  /// Piscina en estado regular.
+  regular('regular'),
 
-  /// Aprobado por revisor.
-  aprobado('aprobado');
+  /// Piscina en buen estado.
+  bueno('bueno'),
+
+  /// Piscina en excelente estado.
+  excelente('excelente');
 
   const EstadoReporte(this.value);
 
   /// Valor como string para serialización a DB.
   final String value;
 
+  /// Valor numérico para UI (0=muy_malo, 4=excelente).
+  int get intValue => switch (this) {
+        EstadoReporte.muyMalo => 0,
+        EstadoReporte.malo => 1,
+        EstadoReporte.regular => 2,
+        EstadoReporte.bueno => 3,
+        EstadoReporte.excelente => 4,
+      };
+
+  /// Crea desde valor numérico.
+  static EstadoReporte fromInt(int value) {
+    return switch (value) {
+      0 => EstadoReporte.muyMalo,
+      1 => EstadoReporte.malo,
+      2 => EstadoReporte.regular,
+      3 => EstadoReporte.bueno,
+      4 => EstadoReporte.excelente,
+      _ => EstadoReporte.regular,
+    };
+  }
+
   /// Parsea desde string de DB.
   static EstadoReporte fromString(String value) {
     return EstadoReporte.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => EstadoReporte.borrador,
+      orElse: () => EstadoReporte.regular,
     );
   }
 }

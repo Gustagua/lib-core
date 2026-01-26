@@ -39,7 +39,7 @@ class Reporte implements EntityBase {
   /// UUID del piletero que realizó el reporte.
   final String pileteroId;
 
-  /// Estado del ciclo de vida.
+  /// Estado de la piscina (muy_malo, malo, regular, bueno, excelente).
   final EstadoReporte estado;
 
   /// Observaciones del piletero.
