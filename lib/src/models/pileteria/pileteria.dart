@@ -1,5 +1,6 @@
+export 'ingreso.dart';
 export 'piscina.dart';
 export 'propiedad.dart';
-export 'tarea.dart';
 export 'reporte.dart';
 export 'sync.dart';
+export 'tarea.dart';
