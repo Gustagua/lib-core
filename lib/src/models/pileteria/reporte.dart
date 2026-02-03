@@ -22,7 +22,10 @@ class Reporte implements EntityBase {
     // Parsear datos relacionados si están presentes (del JOIN)
     List<ReporteImagen>? imagenes;
     if (json['reporte_imagenes'] != null) {
-      imagenes = (json['reporte_imagenes'] as List)
+      final imagenesList = json['reporte_imagenes'] as List;
+      // Filtrar nulls que vienen del LEFT JOIN cuando no hay imágenes
+      imagenes = imagenesList
+          .where((e) => e != null && e['id'] != null)
           .map((e) => ReporteImagen.fromJson(e as Map<String, dynamic>))
           .toList();
     }
@@ -282,7 +285,7 @@ class ReporteMedicion {
 
     return ReporteMedicion(
       id: json['id'] as int?,
-      reporteId: json['reporte_id'] as int,
+      reporteId: json['reporte_id'] as int?,
       medicionTipoId: json['medicion_tipo_id'] as int,
       valorDecimal: (json['valor_decimal'] as num?)?.toDouble(),
       valorEntero: json['valor_entero'] as int?,
@@ -295,7 +298,7 @@ class ReporteMedicion {
   }
   ReporteMedicion({
     this.id,
-    required this.reporteId,
+    this.reporteId,
     required this.medicionTipoId,
     this.valorDecimal,
     this.valorEntero,
@@ -307,7 +310,7 @@ class ReporteMedicion {
   });
 
   final int? id;
-  final int reporteId;
+  final int? reporteId;
 
   /// FK a medicion_tipos (1=pH, 2=cloro, 3=sal, etc).
   final int medicionTipoId;
@@ -350,7 +353,7 @@ class ReporteItem {
 
   factory ReporteItem.fromJson(Map<String, dynamic> json) {
     return ReporteItem(
-      reporteId: json['reporte_id'] as int,
+      reporteId: json['reporte_id'] as int?,
       itemId: json['item_id'] as int,
       cantidadUsada: (json['cantidad_usada'] as num?)?.toDouble(),
       nombreSnapshot: json['nombre_snapshot'] as String?,
@@ -358,14 +361,14 @@ class ReporteItem {
     );
   }
   ReporteItem({
-    required this.reporteId,
+    this.reporteId,
     required this.itemId,
     this.cantidadUsada,
     this.nombreSnapshot,
     this.marcaSnapshot,
   });
 
-  final int reporteId;
+  final int? reporteId;
   final int itemId;
 
   /// Cantidad utilizada.
@@ -395,18 +398,18 @@ class ReporteTarea {
 
   factory ReporteTarea.fromJson(Map<String, dynamic> json) {
     return ReporteTarea(
-      reporteId: json['reporte_id'] as int,
+      reporteId: json['reporte_id'] as int?,
       tareaId: json['tarea_id'] as int,
       observacion: json['observacion'] as String?,
     );
   }
   ReporteTarea({
-    required this.reporteId,
+    this.reporteId,
     required this.tareaId,
     this.observacion,
   });
 
-  final int reporteId;
+  final int? reporteId;
   final int tareaId;
 
   /// Observación específica de la tarea.
@@ -428,26 +431,28 @@ class ReporteImagen {
 
   factory ReporteImagen.fromJson(Map<String, dynamic> json) {
     return ReporteImagen(
-      id: json['id'] as int,
-      reporteId: json['reporte_id'] as int,
+      id: json['id'] as int?,
+      reporteId: json['reporte_id'] as int?,
       url: json['url'] as String,
-      createdAt: DateTime.parse(json['created_at'] as String),
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : null,
     );
   }
   ReporteImagen({
-    required this.id,
-    required this.reporteId,
+    this.id,
+    this.reporteId,
     required this.url,
-    required this.createdAt,
+    this.createdAt,
   });
 
-  final int id;
-  final int reporteId;
+  final int? id;
+  final int? reporteId;
 
   /// URL de la imagen en Cloudflare R2.
   final String url;
 
-  final DateTime createdAt;
+  final DateTime? createdAt;
 
   Map<String, dynamic> toJson() {
     return {
