@@ -1,4 +1,5 @@
 import '../common/common.dart';
+import '../../mediciones/medicion_estado.dart';
 
 /// Propiedad/característica de piscina (catálogo).
 ///

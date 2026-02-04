@@ -1,4 +1,5 @@
 import '../common/common.dart';
+import '../../mediciones/medicion_estado.dart';
 
 /// Tipo de medición del catálogo (pH, cloro, temperatura, etc).
 ///
