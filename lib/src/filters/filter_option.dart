@@ -2,6 +2,8 @@
 //
 // Modelo para opciones de filtro.
 
+import 'package:flutter/widgets.dart';
+
 import 'filter_types.dart';
 
 /// Operadores de comparación para filtros numéricos.
@@ -19,6 +21,7 @@ class FilterOption {
     required this.label,
     required this.type,
     required this.value,
+    this.icon,
     this.metadata,
   });
 
@@ -30,6 +33,9 @@ class FilterOption {
 
   /// Tipo de filtro.
   final FilterType type;
+
+  /// Ícono opcional para UI.
+  final IconData? icon;
 
   /// Valor del filtro (puede ser cualquier tipo).
   final dynamic value;

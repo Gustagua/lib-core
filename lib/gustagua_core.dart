@@ -10,6 +10,9 @@ export 'src/supabase/supabase_health.dart';
 // Models
 export 'src/models/models.dart';
 
+// Mappers
+export 'src/mappers/mappers.dart';
+
 // Mediciones - Estado y colores
 export 'src/mediciones/medicion_estado.dart';
 

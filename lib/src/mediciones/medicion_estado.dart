@@ -94,6 +94,20 @@ class MedicionRangos {
       rangoIdealMax != null ||
       rangoWarningAlto != null ||
       rangoCriticoAlto != null;
+
+  /// Convierte a JSON para serialización.
+  Map<String, dynamic> toJson() {
+    return {
+      if (valorMin != null) 'valor_min': valorMin,
+      if (valorMax != null) 'valor_max': valorMax,
+      if (rangoCriticoBajo != null) 'rango_critico_bajo': rangoCriticoBajo,
+      if (rangoWarningBajo != null) 'rango_warning_bajo': rangoWarningBajo,
+      if (rangoIdealMin != null) 'rango_ideal_min': rangoIdealMin,
+      if (rangoIdealMax != null) 'rango_ideal_max': rangoIdealMax,
+      if (rangoWarningAlto != null) 'rango_warning_alto': rangoWarningAlto,
+      if (rangoCriticoAlto != null) 'rango_critico_alto': rangoCriticoAlto,
+    };
+  }
 }
 
 /// Utilidades para calcular y visualizar estados de mediciones.

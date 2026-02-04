@@ -1,4 +1,5 @@
 import '../common/common.dart';
+import '../../mappers/reporte_mapper.dart';
 
 /// Reporte de visita de piletero a piscina.
 ///
@@ -7,97 +8,7 @@ import '../common/common.dart';
 /// Las mediciones se almacenan en [mediciones] (tabla `reporte_mediciones`),
 /// no como campos directos del reporte.
 class Reporte implements EntityBase {
-
-  factory Reporte.fromJson(Map<String, dynamic> json) {
-    // Parsear mediciones si están presentes
-    List<ReporteMedicion>? mediciones;
-    if (json['reporte_mediciones'] != null) {
-      final medicionesList = json['reporte_mediciones'] as List;
-      mediciones = medicionesList
-          .where((e) => e != null && e['medicion_tipo_id'] != null)
-          .map((e) => ReporteMedicion.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    // Parsear datos relacionados si están presentes (del JOIN)
-    List<ReporteImagen>? imagenes;
-    if (json['reporte_imagenes'] != null) {
-      final imagenesList = json['reporte_imagenes'] as List;
-      // Filtrar nulls que vienen del LEFT JOIN cuando no hay imágenes
-      imagenes = imagenesList
-          .where((e) => e != null && e['id'] != null)
-          .map((e) => ReporteImagen.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    List<ReporteItem>? items;
-    if (json['reporte_items'] != null) {
-      final itemsList = json['reporte_items'] as List;
-      // Filtrar nulls que vienen del LEFT JOIN cuando no hay items
-      items = itemsList
-          .where((e) => e != null && e['item_id'] != null)
-          .map((e) => ReporteItem.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    List<ReporteTarea>? tareas;
-    if (json['reporte_tareas'] != null) {
-      final tareasList = json['reporte_tareas'] as List;
-      tareas = tareasList
-          .where((e) => e != null && e['tarea_id'] != null)
-          .map((e) => ReporteTarea.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    // Extraer nombre de piscina (del JOIN)
-    String? piscinaNombre;
-    String? cuentaNombre;
-    if (json['piscinas'] != null) {
-      final piscina = json['piscinas'] as Map<String, dynamic>;
-      piscinaNombre = piscina['nombre'] as String?;
-      // Cuenta puede estar anidada en piscina
-      if (piscina['cuentas'] != null) {
-        cuentaNombre = (piscina['cuentas'] as Map<String, dynamic>)['nombre'] as String?;
-      }
-    }
-
-    // Extraer nombre del piletero (del JOIN)
-    String? pileteroNombre;
-    if (json['profiles'] != null) {
-      final profile = json['profiles'] as Map<String, dynamic>;
-      final nombre = profile['nombre'] as String? ?? '';
-      final apellido = profile['apellido'] as String? ?? '';
-      pileteroNombre = '$nombre $apellido'.trim();
-      if (pileteroNombre.isEmpty) {
-        pileteroNombre = null;
-      }
-    }
-
-    return Reporte(
-      id: json['id'] as int,
-      piscinaId: json['piscina_id'] as int,
-      pileteroId: json['piletero_id'] as String,
-      estado: EstadoReporte.fromString(json['estado'] as String? ?? 'enviado'),
-      observaciones: json['observaciones'] as String?,
-      realizadoEn: DateTime.parse(json['realizado_en'] as String),
-      revisadoEn: json['revisado_en'] != null
-          ? DateTime.parse(json['revisado_en'] as String)
-          : null,
-      revisorId: json['revisor_id'] as String?,
-      clientLocalId: json['client_local_id'] as String?,
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String? ?? json['created_at'] as String),
-      // Datos relacionados
-      mediciones: mediciones,
-      imagenes: imagenes,
-      items: items,
-      tareas: tareas,
-      piscinaNombre: piscinaNombre,
-      cuentaNombre: cuentaNombre,
-      pileteroNombre: pileteroNombre,
-    );
-  }
+  // Constructor primero (CC-009)
   Reporte({
     required this.id,
     required this.piscinaId,
@@ -121,6 +32,12 @@ class Reporte implements EntityBase {
     this.cuentaNombre,
     this.pileteroNombre,
   });
+
+  /// Crea un Reporte desde JSON de Supabase.
+  ///
+  /// Delega al [ReporteMapper] para el parsing de datos relacionados.
+  factory Reporte.fromJson(Map<String, dynamic> json) =>
+      ReporteMapper.fromJson(json);
 
   final int id;
 
