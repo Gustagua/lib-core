@@ -187,6 +187,19 @@ class Reporte implements EntityBase {
 /// Tabla: `pileteria.reporte_mediciones`
 /// Sistema flexible que permite cualquier tipo de medición configurada.
 class ReporteMedicion {
+  // Constructor primero (CC-009)
+  ReporteMedicion({
+    this.id,
+    this.reporteId,
+    required this.medicionTipoId,
+    this.valorDecimal,
+    this.valorEntero,
+    this.valorEnum,
+    this.estado,
+    this.tipoCodigo,
+    this.tipoNombre,
+    this.tipoUnidad,
+  });
 
   factory ReporteMedicion.fromJson(Map<String, dynamic> json) {
     // Extraer datos del tipo si viene del JOIN
@@ -213,18 +226,6 @@ class ReporteMedicion {
       tipoUnidad: tipoUnidad,
     );
   }
-  ReporteMedicion({
-    this.id,
-    this.reporteId,
-    required this.medicionTipoId,
-    this.valorDecimal,
-    this.valorEntero,
-    this.valorEnum,
-    this.estado,
-    this.tipoCodigo,
-    this.tipoNombre,
-    this.tipoUnidad,
-  });
 
   final int? id;
   final int? reporteId;
@@ -267,6 +268,14 @@ class ReporteMedicion {
 ///
 /// Tabla: `pileteria.reporte_items`
 class ReporteItem {
+  // Constructor primero (CC-009)
+  ReporteItem({
+    this.reporteId,
+    required this.itemId,
+    this.cantidadUsada,
+    this.nombreSnapshot,
+    this.marcaSnapshot,
+  });
 
   factory ReporteItem.fromJson(Map<String, dynamic> json) {
     return ReporteItem(
@@ -277,13 +286,6 @@ class ReporteItem {
       marcaSnapshot: json['marca_snapshot'] as String?,
     );
   }
-  ReporteItem({
-    this.reporteId,
-    required this.itemId,
-    this.cantidadUsada,
-    this.nombreSnapshot,
-    this.marcaSnapshot,
-  });
 
   final int? reporteId;
   final int itemId;
@@ -312,6 +314,12 @@ class ReporteItem {
 ///
 /// Tabla: `pileteria.reporte_tareas`
 class ReporteTarea {
+  // Constructor primero (CC-009)
+  ReporteTarea({
+    this.reporteId,
+    required this.tareaId,
+    this.observacion,
+  });
 
   factory ReporteTarea.fromJson(Map<String, dynamic> json) {
     return ReporteTarea(
@@ -320,11 +328,6 @@ class ReporteTarea {
       observacion: json['observacion'] as String?,
     );
   }
-  ReporteTarea({
-    this.reporteId,
-    required this.tareaId,
-    this.observacion,
-  });
 
   final int? reporteId;
   final int tareaId;
@@ -345,6 +348,13 @@ class ReporteTarea {
 ///
 /// Tabla: `pileteria.reporte_imagenes`
 class ReporteImagen {
+  // Constructor primero (CC-009)
+  ReporteImagen({
+    this.id,
+    this.reporteId,
+    required this.url,
+    this.createdAt,
+  });
 
   factory ReporteImagen.fromJson(Map<String, dynamic> json) {
     return ReporteImagen(
@@ -356,12 +366,6 @@ class ReporteImagen {
           : null,
     );
   }
-  ReporteImagen({
-    this.id,
-    this.reporteId,
-    required this.url,
-    this.createdAt,
-  });
 
   final int? id;
   final int? reporteId;
