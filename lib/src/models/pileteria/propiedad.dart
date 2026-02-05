@@ -1,4 +1,5 @@
 import '../common/common.dart';
+import '../../mediciones/medicion_estado.dart';
 
 /// Propiedad/característica de piscina (catálogo).
 ///
@@ -94,6 +95,54 @@ class PropiedadPiscina {
       'propiedad_id': propiedadId,
       'piscina_id': piscinaId,
       'metadata': metadata,
+    };
+  }
+}
+
+/// Relación entre propiedad y tipo de medición.
+///
+/// Tabla: `pileteria.propiedad_mediciones`
+/// Define qué mediciones habilita cada propiedad de piscina.
+class PropiedadMedicion {
+  PropiedadMedicion({
+    required this.propiedadId,
+    required this.medicionTipoId,
+    this.obligatoria = false,
+    this.orden = 0,
+    this.rangosOverride,
+  });
+
+  factory PropiedadMedicion.fromJson(Map<String, dynamic> json) {
+    return PropiedadMedicion(
+      propiedadId: json['propiedad_id'] as int,
+      medicionTipoId: json['medicion_tipo_id'] as int,
+      obligatoria: (json['obligatoria'] as bool?) ?? false,
+      orden: (json['orden'] as int?) ?? 0,
+      rangosOverride: json['rangos_override'] != null
+          ? MedicionRangos.fromJson(json['rangos_override'] as Map<String, dynamic>)
+          : null,
+    );
+  }
+
+  final int propiedadId;
+  final int medicionTipoId;
+  
+  /// Si es obligatorio completar esta medición en reportes.
+  final bool obligatoria;
+  
+  /// Orden de display.
+  final int orden;
+  
+  /// Override de rangos para esta combinación específica.
+  final MedicionRangos? rangosOverride;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'propiedad_id': propiedadId,
+      'medicion_tipo_id': medicionTipoId,
+      'obligatoria': obligatoria,
+      'orden': orden,
+      if (rangosOverride != null) 'rangos_override': rangosOverride!.toJson(),
     };
   }
 }

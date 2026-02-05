@@ -23,6 +23,19 @@ enum EstadoReporte {
   /// Valor como string para serialización a DB.
   final String value;
 
+  /// Label para display en UI.
+  String get displayLabel => switch (this) {
+        EstadoReporte.muyMalo => 'Muy malo',
+        EstadoReporte.malo => 'Malo',
+        EstadoReporte.regular => 'Regular',
+        EstadoReporte.bueno => 'Bueno',
+        EstadoReporte.excelente => 'Excelente',
+      };
+
+  /// Lista de todos los labels para dropdowns.
+  static List<String> get allLabels =>
+      EstadoReporte.values.map((e) => e.displayLabel).toList();
+
   /// Valor numérico para UI (0=muy_malo, 4=excelente).
   int get intValue => switch (this) {
         EstadoReporte.muyMalo => 0,

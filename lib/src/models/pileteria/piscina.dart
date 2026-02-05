@@ -4,6 +4,20 @@ import '../common/common.dart';
 ///
 /// Tabla: `pileteria.piscinas`
 class Piscina with Activatable implements EntityBase {
+  // Constructor primero (CC-009)
+  Piscina({
+    required this.id,
+    required this.cuentaId,
+    required this.nombre,
+    this.litros,
+    this.superficieM2,
+    this.descripcion,
+    this.ubicacion,
+    required this.activo,
+    this.metadata = const {},
+    required this.createdAt,
+    required this.updatedAt,
+  });
 
   factory Piscina.fromJson(Map<String, dynamic> json) {
     return Piscina(
@@ -20,19 +34,6 @@ class Piscina with Activatable implements EntityBase {
       updatedAt: DateTime.parse(json['updated_at'] as String),
     );
   }
-  Piscina({
-    required this.id,
-    required this.cuentaId,
-    required this.nombre,
-    this.litros,
-    this.superficieM2,
-    this.descripcion,
-    this.ubicacion,
-    required this.activo,
-    this.metadata = const {},
-    required this.createdAt,
-    required this.updatedAt,
-  });
 
   final int id;
 
