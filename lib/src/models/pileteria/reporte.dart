@@ -318,28 +318,22 @@ class ReporteTarea {
   ReporteTarea({
     this.reporteId,
     required this.tareaId,
-    this.observacion,
   });
 
   factory ReporteTarea.fromJson(Map<String, dynamic> json) {
     return ReporteTarea(
       reporteId: json['reporte_id'] as int?,
       tareaId: json['tarea_id'] as int,
-      observacion: json['observacion'] as String?,
     );
   }
 
   final int? reporteId;
   final int tareaId;
 
-  /// Observación específica de la tarea.
-  final String? observacion;
-
   Map<String, dynamic> toJson() {
     return {
       'reporte_id': reporteId,
       'tarea_id': tareaId,
-      'observacion': observacion,
     };
   }
 }
