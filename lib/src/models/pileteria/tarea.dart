@@ -87,6 +87,7 @@ class TareaPiscina {
           ?.map((e) => e as int)
           .toList(),
       intervalo: json['intervalo'] as int? ?? 1,
+      diaDelMes: json['dia_del_mes'] as int?,
       prioridad: json['prioridad'] as int?,
       ultimaEjecucion: json['ultima_ejecucion'] != null
           ? DateTime.parse(json['ultima_ejecucion'] as String)
@@ -102,6 +103,7 @@ class TareaPiscina {
     this.tipoFrecuencia,
     this.diasSemana,
     this.intervalo = 1,
+    this.diaDelMes,
     this.prioridad,
     this.ultimaEjecucion,
     this.activo = true,
@@ -117,17 +119,21 @@ class TareaPiscina {
   // CAMPOS DE FRECUENCIA (migrados de task_config)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /// Tipo de frecuencia: diaria, semanal, bisemanal, mensual.
+  /// Tipo de frecuencia programada.
   /// NULL = tarea opcional, sin programación.
   final TipoFrecuencia? tipoFrecuencia;
 
   /// Días de la semana en que aplica (0=dom, 1=lun...6=sab).
-  /// Usado para frecuencias semanal/bisemanal.
+  /// Usado para frecuencias semanal/cada_x_semanas.
   final List<int>? diasSemana;
 
   /// Cada N unidades de la frecuencia.
-  /// Ej: intervalo=2 + semanal = cada 2 semanas.
+  /// Ej: tipo=cada_x_dias, intervalo=3 → cada 3 días.
   final int intervalo;
+
+  /// Día del mes para frecuencias mensual/cada_x_meses (1-31).
+  /// Si es > días del mes, se usa el último día.
+  final int? diaDelMes;
 
   /// Prioridad para ordenar alertas (menor = más urgente).
   final int? prioridad;
@@ -160,6 +166,7 @@ class TareaPiscina {
       'tipo_frecuencia': tipoFrecuencia?.value,
       'dias_semana': diasSemana,
       'intervalo': intervalo,
+      'dia_del_mes': diaDelMes,
       'prioridad': prioridad,
       'ultima_ejecucion': ultimaEjecucion?.toIso8601String(),
       'activo': activo,

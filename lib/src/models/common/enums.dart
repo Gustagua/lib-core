@@ -71,13 +71,39 @@ enum EstadoReporte {
 /// Corresponde al enum `pileteria.tipo_frecuencia` en la DB.
 enum TipoFrecuencia {
   diaria('diaria'),
+  cadaXDias('cada_x_dias'),
   semanal('semanal'),
-  bisemanal('bisemanal'),
-  mensual('mensual');
+  cadaXSemanas('cada_x_semanas'),
+  mensual('mensual'),
+  cadaXMeses('cada_x_meses'),
+
+  /// @deprecated Usar [cadaXSemanas] con intervalo=2.
+  bisemanal('bisemanal');
 
   const TipoFrecuencia(this.value);
 
   final String value;
+
+  /// Nombre legible para mostrar en la UI.
+  String get label => switch (this) {
+    TipoFrecuencia.diaria => 'Diaria',
+    TipoFrecuencia.cadaXDias => 'Cada X días',
+    TipoFrecuencia.semanal => 'Semanal',
+    TipoFrecuencia.cadaXSemanas => 'Cada X semanas',
+    TipoFrecuencia.mensual => 'Mensual',
+    TipoFrecuencia.cadaXMeses => 'Cada X meses',
+    TipoFrecuencia.bisemanal => 'Bisemanal (deprecado)',
+  };
+
+  /// Si este tipo usa el campo `diasSemana`.
+  bool get usaDiasSemana => this == semanal || this == cadaXSemanas;
+
+  /// Si este tipo usa el campo `diaDelMes`.
+  bool get usaDiaDelMes => this == mensual || this == cadaXMeses;
+
+  /// Si este tipo usa el campo `intervalo`.
+  bool get usaIntervalo =>
+      this == cadaXDias || this == cadaXSemanas || this == cadaXMeses;
 
   static TipoFrecuencia fromString(String value) {
     return TipoFrecuencia.values.firstWhere(

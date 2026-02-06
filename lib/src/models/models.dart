@@ -6,6 +6,7 @@
 /// - `clients/` - Schema clients (cuentas de clientes)
 /// - `stock/` - Schema stock (inventario)
 /// - `pileteria/` - Schema pileteria (piscinas, reportes)
+/// - `notifications/` - Schema notifications (alertas, configs)
 library;
 
 // Common
@@ -22,3 +23,6 @@ export 'stock/stock.dart';
 
 // Pileteria schema
 export 'pileteria/pileteria.dart';
+
+// Notifications schema
+export 'notifications/notifications.dart';
