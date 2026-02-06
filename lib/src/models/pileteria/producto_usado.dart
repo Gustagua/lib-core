@@ -6,7 +6,7 @@ import '../stock/stock.dart';
 /// este modelo contiene las referencias completas a [Item] y [Marca]
 /// para usar durante la creación/edición de reportes.
 ///
-/// Usado por: GPG-Mobile (crear reportes), VPG-Web (ver/editar)
+/// Usado por: GPG-Mobile (crear reportes), GPG-Web (ver/editar)
 class ProductoUsado {
   ProductoUsado({
     required this.producto,
