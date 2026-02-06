@@ -12,7 +12,6 @@ class TaskAlertConfig {
       tareaPiscinaId: json['tarea_piscina_id'] as int,
       enabled: json['enabled'] as bool? ?? true,
       reglas: _parseReglas(json['reglas']),
-      repetirCadaHoras: json['repetir_cada_horas'] as int? ?? 24,
       alertPresetId: json['alert_preset_id'] as int?,
       // Campos duplicados (read-only, sync via trigger)
       tipoFrecuencia: json['tipo_frecuencia'] as String?,
@@ -32,7 +31,6 @@ class TaskAlertConfig {
     required this.tareaPiscinaId,
     required this.enabled,
     required this.reglas,
-    this.repetirCadaHoras = 24,
     this.alertPresetId,
     this.tipoFrecuencia,
     this.intervalo = 1,
@@ -49,9 +47,6 @@ class TaskAlertConfig {
 
   /// Reglas de escalamiento por días de atraso.
   final List<AlertEscalationRule> reglas;
-
-  /// Horas mínimas entre re-notificaciones para la misma tarea atrasada.
-  final int repetirCadaHoras;
 
   /// ID del alert preset del que heredó la configuración (informativo).
   final int? alertPresetId;
@@ -82,7 +77,6 @@ class TaskAlertConfig {
       'tarea_piscina_id': tareaPiscinaId,
       'enabled': enabled,
       'reglas': reglas.map((r) => r.toJson()).toList(),
-      'repetir_cada_horas': repetirCadaHoras,
       'alert_preset_id': alertPresetId,
     };
   }
@@ -111,6 +105,7 @@ class AlertEscalationRule {
       canales: (json['canales'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
+      repetirCadaHoras: json['repetir_cada_horas'] as int?,
     );
   }
 
@@ -119,12 +114,13 @@ class AlertEscalationRule {
     this.diasAtrasoMax,
     required this.destinatarios,
     required this.canales,
+    this.repetirCadaHoras,
   });
 
   /// Días de atraso mínimo para que aplique esta regla.
   final int diasAtrasoMin;
 
-  /// Días de atraso máximo (null = sin límite).
+  /// Días de atraso máximo (null = sin límite / sin terminación).
   final int? diasAtrasoMax;
 
   /// Roles a notificar: 'piletero', 'supervisor', 'admin'.
@@ -133,12 +129,17 @@ class AlertEscalationRule {
   /// Canales: 'inapp', 'push', 'whatsapp', 'email', 'sms'.
   final List<String> canales;
 
+  /// Horas entre re-notificaciones para esta regla.
+  /// null = notificar solo una vez (no re-notificar).
+  final int? repetirCadaHoras;
+
   Map<String, dynamic> toJson() {
     return {
       'dias_atraso_min': diasAtrasoMin,
       'dias_atraso_max': diasAtrasoMax,
       'destinatarios': destinatarios,
       'canales': canales,
+      'repetir_cada_horas': repetirCadaHoras,
     };
   }
 }

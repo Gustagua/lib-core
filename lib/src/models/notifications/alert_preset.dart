@@ -15,7 +15,6 @@ class AlertPreset {
       nombre: json['nombre'] as String,
       descripcion: json['descripcion'] as String?,
       reglas: _parseReglas(json['reglas']),
-      repetirCadaHoras: json['repetir_cada_horas'] as int? ?? 24,
       activo: json['activo'] as bool? ?? true,
     );
   }
@@ -25,7 +24,6 @@ class AlertPreset {
     required this.nombre,
     this.descripcion,
     required this.reglas,
-    this.repetirCadaHoras = 24,
     this.activo = true,
   });
 
@@ -36,9 +34,6 @@ class AlertPreset {
   /// Reglas de escalamiento (mismo formato que TaskAlertConfig).
   final List<AlertEscalationRule> reglas;
 
-  /// Horas mínimas entre re-notificaciones.
-  final int repetirCadaHoras;
-
   final bool activo;
 
   Map<String, dynamic> toJson() {
@@ -46,7 +41,6 @@ class AlertPreset {
       'nombre': nombre,
       'descripcion': descripcion,
       'reglas': reglas.map((r) => r.toJson()).toList(),
-      'repetir_cada_horas': repetirCadaHoras,
       'activo': activo,
     };
   }
