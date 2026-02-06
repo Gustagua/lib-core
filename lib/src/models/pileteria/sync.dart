@@ -38,7 +38,7 @@ class SyncChange {
     return SyncChange(
       id: json['id'] as int,
       tipoEntidad: json['tipo_entidad'] as String,
-      entidadId: json['entidad_id'] as int?,
+      entidadId: json['entidad_id']?.toString(),
       accion: json['accion'] as String,
       datos: json['datos'] as Map<String, dynamic>?,
       cuentaId: json['cuenta_id'] as String?,
@@ -61,7 +61,9 @@ class SyncChange {
   final String tipoEntidad;
 
   /// ID de la entidad afectada.
-  final int? entidadId;
+  ///
+  /// Puede ser un ID simple (ej: '42') o compuesto (ej: '9:7').
+  final String? entidadId;
 
   /// Acción: 'I' (insert), 'U' (update), 'D' (delete).
   final String accion;
