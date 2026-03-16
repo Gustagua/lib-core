@@ -34,7 +34,7 @@ class Propiedad with Activatable implements EntityBase {
 
   final int id;
 
-  /// Código único (ej: 'POOL_SALINA').
+  /// Código único (ej: 'cloracion_salina').
   final String codigo;
 
   final String nombre;
