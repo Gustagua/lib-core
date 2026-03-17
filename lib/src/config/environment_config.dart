@@ -31,7 +31,72 @@ enum GustaguaEnvironment {
 class EnvironmentConfig {
   EnvironmentConfig._();
 
-  static GustaguaEnvironment _current = GustaguaEnvironment.local;
+  static GustaguaEnvironment _current = _resolveEnvironment();
+
+  static GustaguaEnvironment _resolveEnvironment() {
+    const envFromDefine = String.fromEnvironment(
+      'GUSTAGUA_ENV',
+      defaultValue: '',
+    );
+
+    switch (envFromDefine.toLowerCase()) {
+      case 'local':
+        return GustaguaEnvironment.local;
+      case 'staging':
+        return GustaguaEnvironment.staging;
+      case 'production':
+        return GustaguaEnvironment.production;
+      default:
+        break;
+    }
+
+    const isProductMode = bool.fromEnvironment('dart.vm.product');
+    if (isProductMode) {
+      return GustaguaEnvironment.production;
+    }
+
+    return GustaguaEnvironment.local;
+  }
+
+  /// Inicializa entorno desde dart-define y modo de build.
+  ///
+  /// Prioridad:
+  /// 1) `GUSTAGUA_ENV` (`local|staging|production`)
+  /// 2) `dart.vm.product == true` -> production
+  /// 3) fallback -> local
+  static void initializeFromBuild() {
+    _current = _resolveEnvironment();
+  }
+
+  static String _requiredDefine(String name) {
+    // String.fromEnvironment requiere clave literal y uso const.
+    // Este switch permite resolver defines dinamicos sin errores en runtime.
+    final value = switch (name) {
+      'SUPABASE_URL_STAGING' =>
+        const String.fromEnvironment('SUPABASE_URL_STAGING', defaultValue: ''),
+      'SUPABASE_URL_PROD' =>
+        const String.fromEnvironment('SUPABASE_URL_PROD', defaultValue: ''),
+      'SUPABASE_ANON_KEY_STAGING' => const String.fromEnvironment(
+          'SUPABASE_ANON_KEY_STAGING',
+          defaultValue: ''),
+      'SUPABASE_ANON_KEY_PROD' => const String.fromEnvironment(
+          'SUPABASE_ANON_KEY_PROD',
+          defaultValue: ''),
+      'SUPABASE_PUBLISHABLE_KEY_STAGING' => const String.fromEnvironment(
+          'SUPABASE_PUBLISHABLE_KEY_STAGING',
+          defaultValue: ''),
+      'SUPABASE_PUBLISHABLE_KEY_PROD' => const String.fromEnvironment(
+          'SUPABASE_PUBLISHABLE_KEY_PROD',
+          defaultValue: ''),
+      _ => '',
+    };
+    if (value.isEmpty) {
+      throw StateError(
+        'Falta dart-define obligatorio: $name para entorno $_current',
+      );
+    }
+    return value;
+  }
 
   /// Establece el entorno actual.
   /// Llamar antes de inicializar Supabase.
@@ -49,8 +114,8 @@ class EnvironmentConfig {
   static String get supabaseUrl {
     return switch (_current) {
       GustaguaEnvironment.local => 'http://10.0.2.2:54321',
-      GustaguaEnvironment.staging => 'https://staging.supabase.gustagua.com',
-      GustaguaEnvironment.production => 'https://api.supabase.gustagua.com',
+      GustaguaEnvironment.staging => _requiredDefine('SUPABASE_URL_STAGING'),
+      GustaguaEnvironment.production => _requiredDefine('SUPABASE_URL_PROD'),
     };
   }
 
@@ -58,8 +123,8 @@ class EnvironmentConfig {
   static String get supabaseUrlWeb {
     return switch (_current) {
       GustaguaEnvironment.local => 'http://127.0.0.1:54321',
-      GustaguaEnvironment.staging => 'https://staging.supabase.gustagua.com',
-      GustaguaEnvironment.production => 'https://api.supabase.gustagua.com',
+      GustaguaEnvironment.staging => _requiredDefine('SUPABASE_URL_STAGING'),
+      GustaguaEnvironment.production => _requiredDefine('SUPABASE_URL_PROD'),
     };
   }
 
@@ -68,19 +133,30 @@ class EnvironmentConfig {
   static String localUrlDevice(String hostIp) => 'http://$hostIp:54321';
 
   /// Anon Key de Supabase (pública, segura para incluir en código).
+  ///
+  /// Nota: Para entornos cloud se prioriza publishable key y se mantiene
+  /// fallback a anon key para compatibilidad.
   static String get supabaseAnonKey {
     return switch (_current) {
       // Key generada por Supabase CLI local
       GustaguaEnvironment.local =>
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0',
-      GustaguaEnvironment.staging => const String.fromEnvironment(
-        'SUPABASE_ANON_KEY_STAGING',
-        defaultValue: '',
-      ),
-      GustaguaEnvironment.production => const String.fromEnvironment(
-        'SUPABASE_ANON_KEY_PROD',
-        defaultValue: '',
-      ),
+      GustaguaEnvironment.staging => (() {
+          const publishable = String.fromEnvironment(
+            'SUPABASE_PUBLISHABLE_KEY_STAGING',
+            defaultValue: '',
+          );
+          if (publishable.isNotEmpty) return publishable;
+          return _requiredDefine('SUPABASE_ANON_KEY_STAGING');
+        })(),
+      GustaguaEnvironment.production => (() {
+          const publishable = String.fromEnvironment(
+            'SUPABASE_PUBLISHABLE_KEY_PROD',
+            defaultValue: '',
+          );
+          if (publishable.isNotEmpty) return publishable;
+          return _requiredDefine('SUPABASE_ANON_KEY_PROD');
+        })(),
     };
   }
 
