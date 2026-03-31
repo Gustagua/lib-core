@@ -4,6 +4,8 @@
 /// Compartida entre GPG Mobile, VPG Web, GSG Web, GWG Web, Clientes Web.
 library;
 
+import 'dart:io' show Platform;
+
 /// Entornos disponibles.
 enum GustaguaEnvironment {
   /// Desarrollo local con Supabase CLI
@@ -113,7 +115,10 @@ class EnvironmentConfig {
   /// Para dispositivo físico: usar [localUrlDevice] con tu IP.
   static String get supabaseUrl {
     return switch (_current) {
-      GustaguaEnvironment.local => 'http://10.0.2.2:54321',
+      // Android emulator usa 10.0.2.2, iOS simulator usa 127.0.0.1
+      GustaguaEnvironment.local => Platform.isIOS
+          ? 'http://127.0.0.1:54321'
+          : 'http://10.0.2.2:54321',
       GustaguaEnvironment.staging => _requiredDefine('SUPABASE_URL_STAGING'),
       GustaguaEnvironment.production => _requiredDefine('SUPABASE_URL_PROD'),
     };
