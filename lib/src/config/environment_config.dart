@@ -180,7 +180,7 @@ class EnvironmentConfig {
   /// Útil para código que necesita saber si puede usar el key como Bearer token
   /// (solo posible con JWT, no con publishable keys).
   static bool get isPublishableKey =>
-      supabaseAnonKey.startsWith('sb_');
+      supabaseAnonKey.startsWith('sb_publishable_');
 
   /// Si estamos en modo debug/desarrollo.
   static bool get isDebug => _current == GustaguaEnvironment.local;
