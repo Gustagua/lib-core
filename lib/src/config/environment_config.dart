@@ -174,6 +174,14 @@ class EnvironmentConfig {
     return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
   }
 
+  /// True si el anonKey actual es una publishable key (formato `sb_publishable_*`)
+  /// en vez del JWT clásico (`eyJ...`).
+  ///
+  /// Útil para código que necesita saber si puede usar el key como Bearer token
+  /// (solo posible con JWT, no con publishable keys).
+  static bool get isPublishableKey =>
+      supabaseAnonKey.startsWith('sb_');
+
   /// Si estamos en modo debug/desarrollo.
   static bool get isDebug => _current == GustaguaEnvironment.local;
 
