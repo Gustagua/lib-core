@@ -25,10 +25,6 @@ class WorkerTokenIssued {
     required this.tokenId,
   });
 
-  final String workerToken;
-  final DateTime expiresAt;
-  final String tokenId;
-
   factory WorkerTokenIssued.fromJson(Map<String, dynamic> json) {
     return WorkerTokenIssued(
       workerToken: json['workerToken'] as String,
@@ -36,6 +32,10 @@ class WorkerTokenIssued {
       tokenId: json['tokenId'] as String,
     );
   }
+
+  final String workerToken;
+  final DateTime expiresAt;
+  final String tokenId;
 }
 
 /// Access token corto canjeado desde un worker_token.
@@ -46,10 +46,6 @@ class WorkerAccessToken {
     required this.userId,
   });
 
-  final String accessToken;
-  final DateTime expiresAt;
-  final String userId;
-
   factory WorkerAccessToken.fromJson(Map<String, dynamic> json) {
     return WorkerAccessToken(
       accessToken: json['accessToken'] as String,
@@ -57,6 +53,10 @@ class WorkerAccessToken {
       userId: json['userId'] as String,
     );
   }
+
+  final String accessToken;
+  final DateTime expiresAt;
+  final String userId;
 }
 
 /// Excepción específica para fallos del worker token (revocado, expirado,
