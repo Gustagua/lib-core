@@ -4,7 +4,6 @@
 /// Compartida entre GPG Mobile, VPG Web, GSG Web, GWG Web, Clientes Web.
 library;
 
-import 'dart:io' show Platform;
 
 /// Entornos disponibles.
 enum GustaguaEnvironment {
@@ -111,14 +110,14 @@ class EnvironmentConfig {
 
   /// URL de la API de Supabase.
   ///
-  /// Para Android emulator: 10.0.2.2 mapea a localhost del host.
-  /// Para dispositivo físico: usar [localUrlDevice] con tu IP.
+  /// En local se usa `localhost:54321` vía tunnel ADB (`adb reverse tcp:54321
+  /// tcp:54321`). Esto funciona en emulador y dispositivo físico conectado por
+  /// USB y evita que el firewall de Windows bloquee conexiones a 10.0.2.2.
   static String get supabaseUrl {
     return switch (_current) {
-      // Android emulator usa 10.0.2.2, iOS simulator usa 127.0.0.1
-      GustaguaEnvironment.local => Platform.isIOS
-          ? 'http://127.0.0.1:54321'
-          : 'http://10.0.2.2:54321',
+      // Android e iOS usan localhost porque el tunnel ADB (adb reverse) ya
+      // mapea localhost:54321 del dispositivo → localhost:54321 del host.
+      GustaguaEnvironment.local => 'http://localhost:54321',
       GustaguaEnvironment.staging => _requiredDefine('SUPABASE_URL_STAGING'),
       GustaguaEnvironment.production => _requiredDefine('SUPABASE_URL_PROD'),
     };
