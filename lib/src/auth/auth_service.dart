@@ -20,10 +20,14 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import 'auth_session.dart';
 
 class AuthService {
-  AuthService({sb.GoTrueClient? auth})
-      : _auth = auth ?? sb.Supabase.instance.client.auth;
+  AuthService({sb.GoTrueClient? auth}) : _explicitAuth = auth;
 
-  final sb.GoTrueClient _auth;
+  final sb.GoTrueClient? _explicitAuth;
+
+  // Lazy: Supabase.instance no se accede hasta el primer uso, cuando ya
+  // está inicializado por el bootstrap de la app.
+  sb.GoTrueClient get _auth =>
+      _explicitAuth ?? sb.Supabase.instance.client.auth;
 
   /// Mutex serial para refresh: si llegan N llamadas concurrentes a
   /// [refreshSilently], todas reciben el mismo Future. Esto evita el
