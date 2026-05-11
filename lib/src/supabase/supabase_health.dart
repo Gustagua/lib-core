@@ -155,12 +155,19 @@ class SupabaseHealthCheck {
       // Intentar acceder a un endpoint que requiera DB
       // Usamos el schema info que no requiere auth
       final url = '$baseUrl/rest/v1/';
+      final anonKey = EnvironmentConfig.supabaseAnonKey;
+      final headers = <String, String>{
+        'apikey': anonKey,
+      };
+      // Solo usar como Bearer si es JWT (eyJ...).
+      // Las publishable keys (sb_*) son resueltas por el API Gateway
+      // vía el header apikey; enviarlas como Bearer causa un 401.
+      if (!EnvironmentConfig.isPublishableKey) {
+        headers['Authorization'] = 'Bearer $anonKey';
+      }
       final response = await http.get(
         Uri.parse(url),
-        headers: {
-          'apikey': EnvironmentConfig.supabaseAnonKey,
-          'Authorization': 'Bearer ${EnvironmentConfig.supabaseAnonKey}',
-        },
+        headers: headers,
       ).timeout(_timeout);
 
       // 200 = OK, 404 = no tables pero DB funciona

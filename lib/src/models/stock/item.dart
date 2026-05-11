@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../common/common.dart';
 
 /// Producto del catálogo de stock.
@@ -7,6 +9,22 @@ import '../common/common.dart';
 class Item with Activatable implements EntityBase {
 
   factory Item.fromJson(Map<String, dynamic> json) {
+    // metadata puede venir como Map (JSONB parsed) o String (TEXT/JSON serializado)
+    Map<String, dynamic> metadata = {};
+    final rawMetadata = json['metadata'];
+    if (rawMetadata is Map<String, dynamic>) {
+      metadata = rawMetadata;
+    } else if (rawMetadata is String && rawMetadata.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawMetadata);
+        if (decoded is Map<String, dynamic>) {
+          metadata = decoded;
+        }
+      } catch (_) {
+        // Ignorar errores de parsing, usar metadata vacío
+      }
+    }
+
     return Item(
       id: json['id'] as int,
       categoriaId: json['categoria_id'] as int,
@@ -18,7 +36,7 @@ class Item with Activatable implements EntityBase {
       concentracion: (json['concentracion'] as num?)?.toDouble(),
       tipo: json['tipo'] as String? ?? 'producto',
       activo: json['activo'] as bool? ?? true,
-      metadata: json['metadata'] as Map<String, dynamic>? ?? {},
+      metadata: metadata,
       createdAt: DateTime.parse(json['created_at'] as String),
       updatedAt: DateTime.parse(json['updated_at'] as String),
     );

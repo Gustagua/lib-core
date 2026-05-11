@@ -7,6 +7,12 @@ export 'src/config/environment_config.dart';
 export 'src/supabase/supabase_client.dart';
 export 'src/supabase/supabase_health.dart';
 
+// Auth (compartido)
+export 'src/auth/auth_session.dart';
+export 'src/auth/auth_state.dart';
+export 'src/auth/auth_service.dart';
+export 'src/auth/worker_token_client.dart';
+
 // Models
 export 'src/models/models.dart';
 

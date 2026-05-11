@@ -4,6 +4,7 @@
 /// Compartida entre GPG Mobile, VPG Web, GSG Web, GWG Web, Clientes Web.
 library;
 
+
 /// Entornos disponibles.
 enum GustaguaEnvironment {
   /// Desarrollo local con Supabase CLI
@@ -109,11 +110,14 @@ class EnvironmentConfig {
 
   /// URL de la API de Supabase.
   ///
-  /// Para Android emulator: 10.0.2.2 mapea a localhost del host.
-  /// Para dispositivo físico: usar [localUrlDevice] con tu IP.
+  /// En local se usa `localhost:54321` vía tunnel ADB (`adb reverse tcp:54321
+  /// tcp:54321`). Esto funciona en emulador y dispositivo físico conectado por
+  /// USB y evita que el firewall de Windows bloquee conexiones a 10.0.2.2.
   static String get supabaseUrl {
     return switch (_current) {
-      GustaguaEnvironment.local => 'http://10.0.2.2:54321',
+      // Android e iOS usan localhost porque el tunnel ADB (adb reverse) ya
+      // mapea localhost:54321 del dispositivo → localhost:54321 del host.
+      GustaguaEnvironment.local => 'http://localhost:54321',
       GustaguaEnvironment.staging => _requiredDefine('SUPABASE_URL_STAGING'),
       GustaguaEnvironment.production => _requiredDefine('SUPABASE_URL_PROD'),
     };
@@ -168,6 +172,14 @@ class EnvironmentConfig {
     }
     return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
   }
+
+  /// True si el anonKey actual es una publishable key (formato `sb_publishable_*`)
+  /// en vez del JWT clásico (`eyJ...`).
+  ///
+  /// Útil para código que necesita saber si puede usar el key como Bearer token
+  /// (solo posible con JWT, no con publishable keys).
+  static bool get isPublishableKey =>
+      supabaseAnonKey.startsWith('sb_publishable_');
 
   /// Si estamos en modo debug/desarrollo.
   static bool get isDebug => _current == GustaguaEnvironment.local;
