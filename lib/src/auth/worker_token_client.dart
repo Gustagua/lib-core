@@ -39,24 +39,37 @@ class WorkerTokenIssued {
 }
 
 /// Access token corto canjeado desde un worker_token.
+///
+/// Cuando se solicita con `requestSession: true`, también incluye el
+/// `refreshToken` real de la sesión creada por `admin.createSession`. Eso
+/// permite al main app llamar `client.auth.setSession(refreshToken)` y
+/// obtener una sesión SDK completa con auto-refresh — evitando depender
+/// solo de inyección manual del header `Authorization`.
 class WorkerAccessToken {
   const WorkerAccessToken({
     required this.accessToken,
     required this.expiresAt,
     required this.userId,
+    this.refreshToken,
   });
 
   factory WorkerAccessToken.fromJson(Map<String, dynamic> json) {
+    final rt = json['refreshToken'];
     return WorkerAccessToken(
       accessToken: json['accessToken'] as String,
       expiresAt: DateTime.parse(json['expiresAt'] as String),
       userId: json['userId'] as String,
+      refreshToken: rt is String && rt.isNotEmpty ? rt : null,
     );
   }
 
   final String accessToken;
   final DateTime expiresAt;
   final String userId;
+
+  /// Sólo presente si el caller pasó `requestSession: true` en
+  /// `exchangeWorkerToken`. Habilita `setSession()` en el SDK.
+  final String? refreshToken;
 }
 
 /// Excepción específica para fallos del worker token (revocado, expirado,
@@ -128,15 +141,24 @@ class WorkerTokenClient {
   /// Esta llamada NO requiere user JWT — solo el `apikey` header
   /// (publishable o anon). El worker la usa para obtener su access token
   /// al iniciar.
+  ///
+  /// Si [requestSession] es true, el servidor también devuelve el
+  /// `refreshToken` de la sesión recién creada. Usado por el main app para
+  /// llamar `setSession()` y tener una sesión SDK completa (con
+  /// auto-refresh). El worker isolate debe pasar `false` (default).
   Future<WorkerAccessToken> exchangeWorkerToken({
     required String workerToken,
+    bool requestSession = false,
   }) async {
     final url = '$_supabaseUrl/functions/v1/exchange-worker-token';
     final headers = {
       'apikey': _anonKey,
       'Content-Type': 'application/json',
     };
-    final body = jsonEncode({'workerToken': workerToken});
+    final body = jsonEncode({
+      'workerToken': workerToken,
+      if (requestSession) 'requestSession': true,
+    });
 
     final response = await _http
         .post(Uri.parse(url), headers: headers, body: body)
