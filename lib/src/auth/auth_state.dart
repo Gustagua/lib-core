@@ -51,4 +51,7 @@ enum AuthStateReason {
 
   /// Recovery exitoso vía worker token.
   workerTokenRecovery,
+
+  /// Worker token fue revocado/inválido (requiere re-login del usuario).
+  workerTokenRevoked,
 }
