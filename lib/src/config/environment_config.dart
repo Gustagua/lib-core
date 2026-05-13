@@ -4,6 +4,8 @@
 /// Compartida entre GPG Mobile, VPG Web, GSG Web, GWG Web, Clientes Web.
 library;
 
+import 'package:flutter/foundation.dart';
+
 
 /// Entornos disponibles.
 enum GustaguaEnvironment {
@@ -110,16 +112,39 @@ class EnvironmentConfig {
 
   /// URL de la API de Supabase.
   ///
-  /// En local se usa `localhost:54321` vía tunnel ADB (`adb reverse tcp:54321
-  /// tcp:54321`). Esto funciona en emulador y dispositivo físico conectado por
-  /// USB y evita que el firewall de Windows bloquee conexiones a 10.0.2.2.
+  /// En local:
+  /// - Android (emulador o dispositivo USB): `localhost:54321` vía
+  ///   `adb reverse tcp:54321 tcp:54321` (mapea el puerto del device al host).
+  /// - iOS simulador: `127.0.0.1:54321` (el simulador comparte el loopback
+  ///   del host).
+  /// - iOS dispositivo físico: NO hay equivalente de `adb reverse`. Pasar
+  ///   `--dart-define=LOCAL_SUPABASE_URL=http://<ip-lan-del-host>:54321`
+  ///   al ejecutar la app.
+  /// - Web/desktop: usar [supabaseUrlWeb] (loopback del host).
+  ///
+  /// `LOCAL_SUPABASE_URL` también sirve como override manual en cualquier
+  /// plataforma cuando el default no es accesible.
   static String get supabaseUrl {
     return switch (_current) {
-      // Android e iOS usan localhost porque el tunnel ADB (adb reverse) ya
-      // mapea localhost:54321 del dispositivo → localhost:54321 del host.
-      GustaguaEnvironment.local => 'http://localhost:54321',
+      GustaguaEnvironment.local => _localSupabaseUrl(),
       GustaguaEnvironment.staging => _requiredDefine('SUPABASE_URL_STAGING'),
       GustaguaEnvironment.production => _requiredDefine('SUPABASE_URL_PROD'),
+    };
+  }
+
+  static String _localSupabaseUrl() {
+    const override = String.fromEnvironment(
+      'LOCAL_SUPABASE_URL',
+      defaultValue: '',
+    );
+    if (override.isNotEmpty) return override;
+
+    if (kIsWeb) return 'http://127.0.0.1:54321';
+
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => 'http://localhost:54321',
+      TargetPlatform.iOS => 'http://127.0.0.1:54321',
+      _ => 'http://127.0.0.1:54321',
     };
   }
 
