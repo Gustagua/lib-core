@@ -1,0 +1,10 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    - always_declare_return_types
+    - prefer_single_quotes
+    - sort_constructors_first
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - avoid_print

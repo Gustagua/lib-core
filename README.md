@@ -1,0 +1,20 @@
+# lib-core
+
+Librería Dart compartida: cliente Supabase, configuración de entorno y modelos de datos comunes
+
+**Estado: migrado desde el monorepo `gustagua`** — repo creado según la nomenclatura de [ADR-001](https://github.com/Gustagua/docs-organizacion/blob/main/docs/decisiones/ADR-001-multi-repo-capa-usuario-plataforma.md); el código y su historial vienen del monorepo original.
+
+## Contexto
+
+Parte del sistema [Gustagua](https://github.com/Gustagua). La arquitectura, los flujos y las decisiones viven en la [documentación de la organización](https://github.com/Gustagua/docs-organizacion).
+
+- Antes: `packages/core`. Lo usan todos los `front-*` por dependencia git con tag `vX.Y.Z`, sin publicarse en pub.dev.
+- Stack: Dart/Flutter (paquete `gustagua_core`).
+
+## Sin lógica de pantalla ni secretos
+
+Esta librería es lo único que conoce el cliente Supabase del lado de las apps: **no contiene lógica de UI** y la configuración sale de `--dart-define`, **nunca de claves en el código**. Las claves por defecto que trae son las del Supabase local de desarrollo. Un cambio incompatible exige subir la versión mayor y un tag nuevo: las apps fijan el tag.
+
+## Licencia
+
+Uso propio — todos los derechos reservados. Ver [LICENSE](./LICENSE).
