@@ -1,0 +1,16 @@
+services:
+  flutter:
+    build:
+      context: .
+      dockerfile: dockerfile.dev
+    # Una imagen por repo (misma con cualquier `-p`): se reconstruye solo si cambia dockerfile.dev.
+    image: lib-core-dev:latest
+    volumes:
+      - .:/app
+      - pub_cache:/pub-cache
+    working_dir: /app
+
+volumes:
+  # Caché de descarga: compartida por todos los `-p`, con `name:` explícito.
+  pub_cache:
+    name: lib-core_pub_cache
