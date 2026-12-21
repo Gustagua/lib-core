@@ -15,6 +15,17 @@ Parte del sistema [Gustagua](https://github.com/Gustagua). La arquitectura, los 
 
 Esta librería es lo único que conoce el cliente Supabase del lado de las apps: **no contiene lógica de UI** y la configuración sale de `--dart-define`, **nunca de claves en el código**. Las claves por defecto que trae son las del Supabase local de desarrollo. Un cambio incompatible exige subir la versión mayor y un tag nuevo: las apps fijan el tag.
 
+## Desarrollo (Docker)
+
+Todo corre en Docker; no hace falta Flutter en el host. La imagen (`lib-core-dev:latest`) usa la misma versión de Flutter que `front-pileteria-pileteros-mobile` (3.35.7; fijarla de verdad es el issue lib-core#1).
+
+```sh
+docker compose -f compose.dev.yml build            # solo cuando cambia dockerfile.dev
+docker compose -f compose.dev.yml run --rm flutter ./bin/check.sh   # pub get + análisis + tests
+```
+
+`bin/check.sh` reproduce el estado actual como línea base: 1 aviso `info` de análisis y 4 tests preexistentes que fallan (esperan `idreporte`, el código devuelve `id`) están excluidos y anotados dentro del script; arreglarlos es trabajo aparte. Con `-p <nombre>` propio se aíslan los contenedores. Skills de dominio y su procedencia: `.claude/skills/PROCEDENCIA.md`.
+
 ## Licencia
 
 Uso propio — todos los derechos reservados. Ver [LICENSE](./LICENSE).
