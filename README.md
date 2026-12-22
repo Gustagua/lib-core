@@ -17,7 +17,7 @@ Esta librería es lo único que conoce el cliente Supabase del lado de las apps:
 
 ## Desarrollo (Docker)
 
-Todo corre en Docker; no hace falta Flutter en el host. La imagen (`lib-core-dev:latest`) usa la misma versión de Flutter que `front-pileteria-pileteros-mobile` (3.35.7; fijarla de verdad es el issue lib-core#1).
+Todo corre en Docker; no hace falta Flutter en el host. La imagen (`lib-core-dev:latest`) usa la misma versión de Flutter que las apps: **3.35.7**, una sola para todo. La fuente es `.flutter-version`, y la misma versión va en `dockerfile.dev` y en `environment.flutter` de `pubspec.yaml`; `bin/check.sh` falla si dejan de coincidir. Al subir de versión se cambian los tres a la vez (la decide el agente de decisiones, §2).
 
 ```sh
 docker compose -f compose.dev.yml build            # solo cuando cambia dockerfile.dev

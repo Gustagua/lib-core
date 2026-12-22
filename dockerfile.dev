@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Entorno de desarrollo de lib-core (paquete Dart/Flutter gustagua_core).
 # Trae Flutter + Dart; no hace falta nada en el host salvo Docker.
-# Misma versión de Flutter que front-pileteria-pileteros-mobile (fijarla de verdad: issue lib-core#1).
+# Misma versión de Flutter que las apps. Fuente única: .flutter-version (bin/check.sh falla si no coincide).
 #
 #   docker compose -f compose.dev.yml build
 #   docker compose -f compose.dev.yml run --rm flutter flutter pub get
