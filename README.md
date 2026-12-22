@@ -24,7 +24,7 @@ docker compose -f compose.dev.yml build            # solo cuando cambia dockerfi
 docker compose -f compose.dev.yml run --rm flutter ./bin/check.sh   # pub get + análisis + tests
 ```
 
-`bin/check.sh` verifica la versión de Flutter, resuelve dependencias, corre `flutter analyze --fatal-infos` y todos los tests, sin exclusiones. Con `-p <nombre>` propio se aíslan los contenedores. Skills de dominio y su procedencia: `.claude/skills/PROCEDENCIA.md`.
+`bin/check.sh` verifica la versión de Flutter, resuelve dependencias, corre `flutter analyze --fatal-warnings --fatal-infos` (reglas estrictas en `analysis_options.yaml`: `unawaited_futures`, `use_build_context_synchronously`, `avoid_print`, `prefer_const_constructors`, `always_declare_return_types`; `flutter_lints` 6) y todos los tests, sin exclusiones. No hay baseline: el análisis está limpio, así que cualquier warning o info nuevo corta el check. Con `-p <nombre>` propio se aíslan los contenedores. Skills de dominio y su procedencia: `.claude/skills/PROCEDENCIA.md`.
 
 ## Licencia
 

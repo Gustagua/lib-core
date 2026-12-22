@@ -15,7 +15,7 @@ grep -qE "^  flutter: \">=$V <" pubspec.yaml || { echo "pubspec.yaml: environmen
 
 flutter pub get
 
-# Avisos `info` también cortan el check (sin baseline).
-flutter analyze --fatal-infos
+# Warnings e infos cortan el check (sin baseline; reglas en analysis_options.yaml).
+flutter analyze --fatal-warnings --fatal-infos
 
 flutter test
