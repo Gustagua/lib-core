@@ -26,6 +26,17 @@ docker compose -f compose.dev.yml run --rm flutter ./bin/check.sh   # pub get + 
 
 `bin/check.sh` verifica la versión de Flutter, resuelve dependencias, corre `flutter analyze --fatal-warnings --fatal-infos` (reglas estrictas en `analysis_options.yaml`: `unawaited_futures`, `use_build_context_synchronously`, `avoid_print`, `prefer_const_constructors`, `always_declare_return_types`; `flutter_lints` 6) y todos los tests, sin exclusiones. No hay baseline: el análisis está limpio, así que cualquier warning o info nuevo corta el check. Con `-p <nombre>` propio se aíslan los contenedores. Skills de dominio y su procedencia: `.claude/skills/PROCEDENCIA.md`.
 
+## Releases
+
+Las apps consumen `lib-core` por git con tag (`ref: vX.Y.Z`), así que cada versión que llega a una app es un tag. Semver: antes de `1.0.0`, un cambio incompatible sube la menor (`0.x.0`) y uno compatible, el parche; desde `1.0.0`, la mayor.
+
+1. En el PR del cambio, agregá la entrada en `CHANGELOG.md` (`## [X.Y.Z]`, con Agregado / Cambiado / Eliminado) y subí `version` en `pubspec.yaml`. `bin/check.sh` falla si la versión del pubspec no tiene su entrada.
+2. Mergeá a `develop` (el check de CI tiene que estar verde).
+3. Con `develop` ya mergeado, en el commit del merge: `git tag vX.Y.Z <sha>` y `git push origin vX.Y.Z`. El tag solo se crea cuando un issue lo pide (no se hace en cada PR); al tagear, el título de la entrada del changelog pasa de «pendiente de tag» a la fecha.
+4. Subí el `ref` en las apps y en `lib-ui`, en cascada: `lib-core` → `lib-ui` → apps. Un cambio acá no llega a una app hasta que se actualiza su `ref`.
+
+Hoy el espejo a GitHub no autentica y los `pubspec.yaml` de las apps apuntan a `github.com`: el tag de Forgejo no llega a las apps hasta resolver eso (decisión de Cristian, ver la documentación de la organización).
+
 ## Licencia
 
 Uso propio — todos los derechos reservados. Ver [LICENSE](./LICENSE).
