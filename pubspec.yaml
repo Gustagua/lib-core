@@ -1,6 +1,6 @@
 name: gustagua_core
 description: Core package - Supabase client, models, utils
-version: 0.0.1
+version: 0.2.0
 publish_to: none
 
 environment:

@@ -189,15 +189,6 @@ class EnvironmentConfig {
     };
   }
 
-  /// Service Role Key (SOLO para desarrollo local).
-  /// NUNCA usar en producción.
-  static String get serviceRoleKey {
-    if (_current != GustaguaEnvironment.local) {
-      throw StateError('Service role key solo disponible en entorno local');
-    }
-    return 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
-  }
-
   /// True si el anonKey actual es una publishable key (formato `sb_publishable_*`)
   /// en vez del JWT clásico (`eyJ...`).
   ///
