@@ -24,7 +24,7 @@ docker compose -f compose.dev.yml build            # solo cuando cambia dockerfi
 docker compose -f compose.dev.yml run --rm flutter ./bin/check.sh   # pub get + análisis + tests
 ```
 
-`bin/check.sh` reproduce el estado actual como línea base: 1 aviso `info` de análisis y 4 tests preexistentes que fallan (esperan `idreporte`, el código devuelve `id`) están excluidos y anotados dentro del script; arreglarlos es trabajo aparte. Con `-p <nombre>` propio se aíslan los contenedores. Skills de dominio y su procedencia: `.claude/skills/PROCEDENCIA.md`.
+`bin/check.sh` verifica la versión de Flutter, resuelve dependencias, corre `flutter analyze --fatal-infos` y todos los tests, sin exclusiones. Con `-p <nombre>` propio se aíslan los contenedores. Skills de dominio y su procedencia: `.claude/skills/PROCEDENCIA.md`.
 
 ## Licencia
 

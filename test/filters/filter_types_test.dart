@@ -65,10 +65,10 @@ void main() {
     });
 
     test('orderByField retorna campo de BD correcto', () {
-      expect(SortOption.idAsc.orderByField, 'idreporte');
-      expect(SortOption.idDesc.orderByField, 'idreporte');
-      expect(SortOption.fechaAsc.orderByField, 'fecha_creado');
-      expect(SortOption.fechaDesc.orderByField, 'fecha_creado');
+      expect(SortOption.idAsc.orderByField, 'id');
+      expect(SortOption.idDesc.orderByField, 'id');
+      expect(SortOption.fechaAsc.orderByField, 'realizado_en');
+      expect(SortOption.fechaDesc.orderByField, 'realizado_en');
     });
   });
 }

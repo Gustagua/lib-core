@@ -97,7 +97,7 @@ void main() {
         piscinasMap: piscinasMap,
       );
 
-      expect(params.orderBy, 'idreporte');
+      expect(params.orderBy, 'id');
       expect(params.ascending, true);
     });
   });
