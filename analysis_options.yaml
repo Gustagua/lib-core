@@ -1,10 +1,20 @@
 include: package:flutter_lints/flutter.yaml
 
+# El check (`bin/check.sh`) corre `flutter analyze --fatal-warnings --fatal-infos`:
+# cualquier warning o info nuevo lo corta. No hay baseline (lib-core#7).
+analyzer:
+  errors:
+    # Reglas que el check exige como error, no como aviso suelto.
+    unawaited_futures: error
+    use_build_context_synchronously: error
+
 linter:
   rules:
     - always_declare_return_types
-    - prefer_single_quotes
-    - sort_constructors_first
+    - avoid_print
     - prefer_const_constructors
     - prefer_const_declarations
-    - avoid_print
+    - prefer_single_quotes
+    - sort_constructors_first
+    - unawaited_futures
+    - use_build_context_synchronously

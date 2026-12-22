@@ -137,7 +137,7 @@ class FilterQueryBuilder {
   /// Construye los parámetros de filtrado para una query.
   ///
   /// Retorna un mapa con:
-  /// - 'filters': Map<String, dynamic> con filtros (para .eq, .lt, .gt, etc)
+  /// - 'filters': `Map<String, dynamic>` con filtros (para .eq, .lt, .gt, etc)
   /// - 'order': (String field, bool ascending)
   /// - 'range': (int from, int to)
   static Map<String, dynamic> build(FilterState state) {

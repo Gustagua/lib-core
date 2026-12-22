@@ -1,4 +1,4 @@
-library gustagua_core;
+library;
 
 // Config
 export 'src/config/environment_config.dart';
