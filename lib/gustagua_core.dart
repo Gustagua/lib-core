@@ -22,6 +22,9 @@ export 'src/mappers/mappers.dart';
 // Mediciones - Estado y colores
 export 'src/mediciones/medicion_estado.dart';
 
+// Programación y puntualidad de tareas
+export 'src/scheduling/task_schedule.dart';
+
 // Filters
 export 'src/filters/filters.dart';
 
