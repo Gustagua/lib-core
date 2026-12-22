@@ -5,14 +5,16 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 versión menor (`0.x.0`); desde `1.0.0`, la mayor. Cada versión publicada tiene su tag `vX.Y.Z`
 (proceso en el README, «Releases»).
 
-## [0.3.0] - pendiente de tag
+## [0.3.0] - 2026-12-22
 
 ### Agregado
 - Contrato del logger en Dart puro, sin Flutter, Sentry ni Hive: `LoggerPort` (`debug`/`info`/`warn`/`error`
   con `ctx`), `NullLogger` y `ConsoleLogger`. Las implementaciones concretas (`PersistentLogger`,
   `CrashReportingLogger`, Sentry) siguen en cada app (lib-core#13).
 
-## [0.2.0] - pendiente de tag
+## [0.2.0] - 2026-12-22
+
+Sin tag propio: sale en `v0.3.0`.
 
 ### Agregado
 - `TaskSchedule` y `TaskOverdue`: única fuente Dart del vencimiento y el atraso de tareas por
