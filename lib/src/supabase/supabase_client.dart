@@ -51,7 +51,7 @@ class SupabaseClientConfig {
       );
     }
 
-    await Supabase.initialize(url: url, anonKey: key);
+    await Supabase.initialize(url: url, publishableKey: key);
   }
 
   static SupabaseClient get client => Supabase.instance.client;

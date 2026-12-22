@@ -184,7 +184,7 @@ void main() {
       final params = FilterQueryBuilder.build(state);
       
       expect(params['filters'], isEmpty);
-      expect(params['order'], ('fecha_creado', false));
+      expect(params['order'], ('realizado_en', false));
       expect(params['range'], (0, 19));
     });
 
@@ -266,7 +266,7 @@ void main() {
       
       final params = FilterQueryBuilder.build(state);
       
-      expect(params['order'], ('idreporte', true));
+      expect(params['order'], ('id', true));
     });
 
     test('build con paginación avanzada', () {
