@@ -5,6 +5,17 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 versión menor (`0.x.0`); desde `1.0.0`, la mayor. Cada versión publicada tiene su tag `vX.Y.Z`
 (proceso en el README, «Releases»).
 
+## [0.4.0] - pendiente de tag
+
+### Agregado
+- `argentinaDay(instante)`: día de calendario en hora de Argentina (UTC-3, sin horario de verano),
+  sin depender de la zona del teléfono o del navegador. Con ese día se pasan a `TaskSchedule` la
+  última ejecución y «hoy» (lib-core#17).
+
+### Cambiado
+- `TaskSchedule.fromTareaPiscina` toma el día de Argentina de `ultimaEjecucion`; antes contaba el
+  día de la zona en la que venía el valor (lib-core#17). La regla de días no cambia.
+
 ## [0.3.0] - 2026-12-22
 
 ### Agregado
