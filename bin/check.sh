@@ -24,3 +24,9 @@ flutter pub get
 flutter analyze --fatal-warnings --fatal-infos
 
 flutter test
+
+# El día de atraso es el de Argentina, no el de la máquina (lib-core#17): los tests de scheduling corren también con
+# la máquina en otra zona (la corrida de arriba es en la del contenedor, UTC). Son zonas POSIX fijas: no piden tzdata.
+for zone in '<+14>-14' '<-11>11'; do
+  TZ="$zone" flutter test test/scheduling
+done

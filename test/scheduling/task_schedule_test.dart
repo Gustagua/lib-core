@@ -196,7 +196,8 @@ void main() {
         tipoFrecuencia: TipoFrecuencia.semanal,
         diasSemana: const [1, 3, 5],
         diaDelMes: 15,
-        ultimaEjecucion: DateTime(2026, 12, 14),
+        // Mediodía de Argentina: es un instante, no un día.
+        ultimaEjecucion: DateTime.utc(2026, 12, 14, 15),
       );
       expect(
           TaskSchedule.fromTareaPiscina(tarea).dueDate, DateTime(2026, 12, 21));
@@ -246,7 +247,7 @@ void main() {
         'obligatorio': true,
         'tipo_frecuencia': 'cada_x_dias',
         'intervalo': 3,
-        'ultima_ejecucion': '2026-12-18T14:00:00',
+        'ultima_ejecucion': '2026-12-18T17:00:00+00:00',
         'activo': true,
       });
       final schedule = TaskSchedule.fromTareaPiscina(tarea);

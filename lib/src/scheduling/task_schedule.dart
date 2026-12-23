@@ -1,5 +1,6 @@
 import '../models/common/enums.dart';
 import '../models/pileteria/tarea.dart';
+import 'argentina_day.dart';
 
 /// Cuánto lleva atrasada una tarea (o que nunca se hizo).
 ///
@@ -53,10 +54,9 @@ class TaskOverdue {
 /// - Sin frecuencia (opcional) o inactiva, nunca está atrasada.
 ///
 /// Todo se cuenta en **días de calendario** del [DateTime] que se recibe: no
-/// se convierte de zona ni se mira la hora. En qué zona se cuenta el día es
-/// una decisión pendiente de la persona responsable (ver el PR de
-/// lib-core#3); quien llama decide qué [DateTime] pasa (por ejemplo, con
-/// `toLocal()`).
+/// se convierte de zona ni se mira la hora. El día es el de Argentina
+/// (Decisión de Cristian, 22/12/2026): la última ejecución y «hoy» se pasan
+/// con [argentinaDay].
 class TaskSchedule {
   const TaskSchedule({
     required this.tipoFrecuencia,
@@ -65,13 +65,18 @@ class TaskSchedule {
     this.activo = true,
   });
 
-  /// Toma la programación de una asignación tarea↔piscina.
-  factory TaskSchedule.fromTareaPiscina(TareaPiscina tarea) => TaskSchedule(
-        tipoFrecuencia: tarea.tipoFrecuencia,
-        intervalo: tarea.intervalo,
-        ultimaEjecucion: tarea.ultimaEjecucion,
-        activo: tarea.activo,
-      );
+  /// Toma la programación de una asignación tarea↔piscina. La última
+  /// ejecución de la asignación es un instante: acá se pasa a su día de
+  /// Argentina con [argentinaDay].
+  factory TaskSchedule.fromTareaPiscina(TareaPiscina tarea) {
+    final last = tarea.ultimaEjecucion;
+    return TaskSchedule(
+      tipoFrecuencia: tarea.tipoFrecuencia,
+      intervalo: tarea.intervalo,
+      ultimaEjecucion: last == null ? null : argentinaDay(last),
+      activo: tarea.activo,
+    );
+  }
 
   /// Tipo de frecuencia; `null` = tarea opcional, sin programación.
   final TipoFrecuencia? tipoFrecuencia;
@@ -79,7 +84,8 @@ class TaskSchedule {
   /// «Cada N» días, semanas o meses según [tipoFrecuencia].
   final int intervalo;
 
-  /// Última vez que se hizo; `null` si nunca.
+  /// Día de Argentina (ver [argentinaDay]) en que se hizo por última vez;
+  /// `null` si nunca.
   final DateTime? ultimaEjecucion;
 
   /// Si la asignación está activa (soft delete).
@@ -113,6 +119,7 @@ class TaskSchedule {
   }
 
   /// Atraso de la tarea el día [today], o `null` si no está atrasada.
+  /// [today] es un día de Argentina: `argentinaDay(DateTime.now())`.
   TaskOverdue? overdueOn(DateTime today) {
     if (!isScheduled || !activo) return null;
     final due = dueDate;

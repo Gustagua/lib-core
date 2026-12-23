@@ -35,7 +35,7 @@ Las apps consumen `lib-core` por git con tag (`ref: vX.Y.Z`), así que cada vers
 3. Con `develop` ya mergeado, en el commit del merge: `git tag vX.Y.Z <sha>` y `git push origin vX.Y.Z`. El tag solo se crea cuando un issue lo pide (no se hace en cada PR); al tagear, el título de la entrada del changelog pasa de «pendiente de tag» a la fecha.
 4. Subí el `ref` en las apps y en `lib-ui`, en cascada: `lib-core` → `lib-ui` → apps. Un cambio acá no llega a una app hasta que se actualiza su `ref`.
 
-Hoy el espejo a GitHub no autentica y los `pubspec.yaml` de las apps apuntan a `github.com`: el tag de Forgejo no llega a las apps hasta resolver eso (decisión de Cristian, ver la documentación de la organización).
+El tag se pushea a Forgejo (`origin`), no a GitHub. Los `pubspec.yaml` de las apps declaran la URL de GitHub, pero en desarrollo (Docker) y en el CI de Forgejo se resuelve desde una copia local de la forja. A GitHub no se envían tags ni ramas de a uno: se sube todo al pasar a producción, y Codemagic y GitHub Actions compilan contra GitHub, así que antes de un release los tags que usen las apps tienen que estar allá ([ADR-012](https://github.com/Gustagua/docs-organizacion/blob/main/docs/decisiones/ADR-012-github-al-pasar-a-produccion.md)).
 
 ## Licencia
 

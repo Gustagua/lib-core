@@ -26,6 +26,7 @@ export 'src/mediciones/medicion_estado.dart';
 export 'src/logging/logging.dart';
 
 // Programación y puntualidad de tareas
+export 'src/scheduling/argentina_day.dart';
 export 'src/scheduling/task_schedule.dart';
 
 // Filters
